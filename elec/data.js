@@ -139,7 +139,7 @@ window.ELEC_DATA = [
     {"n": 129, "t": 9664, "exact": 1, "q": "", "a": ""},
     {"n": 130, "t": 9673, "exact": 1, "q": "", "a": ""}
   ]},
-  {"id":"pw","name":"전력공학","video":"6xSundyb67A","count":121,"problems":[
+  {"id":"pw","name":"전력공학","video":"6xSundyb67A","count":122,"problems":[
     {"n": 1, "t": 8, "exact": 1, "q": "", "a": ""},
     {"n": 2, "t": 48, "exact": 1, "q": "", "a": ""},
     {"n": 3, "t": 80, "exact": 1, "q": "", "a": ""},
@@ -260,7 +260,8 @@ window.ELEC_DATA = [
     {"n": 118, "t": 7005, "exact": 0, "q": "", "a": ""},
     {"n": 119, "t": 7022, "exact": 1, "q": "", "a": ""},
     {"n": 120, "t": 7031, "exact": 1, "q": "", "a": ""},
-    {"n": 121, "t": 7070, "exact": 1, "q": "", "a": ""}
+    {"n": 121, "t": 7070, "exact": 1, "q": "", "a": ""},
+    {"n": 122, "t": 7130, "exact": 0, "q": "", "a": ""}
   ]},
   {"id":"mc","name":"전기기기","video":"d1Le6gPv8wA","count":125,"problems":[
     {"n": 1, "t": 8, "exact": 1, "q": "", "a": ""},
