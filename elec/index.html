@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전기기사 필기 핵심빈출 체크</title>
+<meta name="description" content="전기기사 필기 과목별 핵심빈출 문제를 번호로 풀고 ○△✕로 체크하는 공부 기록장">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d9488'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-row">
+    <a class="brand" href="#/">
+      <span class="brand-mark">⚡</span>
+      <span class="brand-text"><b>전기기사 필기 체크</b><small>핵심빈출 문제 ○△✕</small></span>
+    </a>
+    <nav class="main-nav">
+      <a href="#/" data-nav="home">과목</a>
+      <a href="#/terms" data-nav="terms">용어 사전</a>
+      <a href="#/calc" data-nav="calc">계산기 사용법</a>
+    </nav>
+    <div class="header-actions">
+      <span id="saveState" class="save-state" title="이 브라우저에 자동 저장됩니다">자동 저장됨</span>
+      <button class="btn btn-primary" id="openSave">기록 저장·불러오기</button>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="wrap"></main>
+
+<!-- 문제 보기 -->
+<div class="overlay" id="probOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="probTitle">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-sub" id="probSubject"></div>
+        <h2 id="probTitle"></h2>
+      </div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="probText" class="prob-text" hidden></div>
+      <div class="video-box" id="videoBox"></div>
+      <p class="hint" id="timeHint"></p>
+
+      <div class="mark-row">
+        <span class="mark-label">이 문제, 풀 수 있나요?</span>
+        <button class="mark-btn m1" data-mark="1">○ <small>풀 수 있다</small></button>
+        <button class="mark-btn m2" data-mark="2">△ <small>애매하다</small></button>
+        <button class="mark-btn m3" data-mark="3">✕ <small>못 푼다</small></button>
+      </div>
+
+      <button class="btn btn-solve" id="toggleSol">풀이 보기</button>
+      <div id="solBox" class="sol-box" hidden>
+        <div id="solText" class="sol-text"></div>
+        <label class="memo-label" for="memo">내 풀이 메모 <small>(공식·포인트를 적어 두면 이 브라우저에 저장됩니다)</small></label>
+        <textarea id="memo" rows="4" placeholder="예) F = Q1Q2 / 4πε₀r²  →  Q = √(4πε₀r²F)"></textarea>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn" id="prevProb">← 이전</button>
+      <span class="kbd-hint">키보드: ← → 이동 · 1 ○ · 2 △ · 3 ✕ · 스페이스 풀이</span>
+      <button class="btn" id="nextProb">다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 저장 / 불러오기 -->
+<div class="overlay" id="saveOverlay" hidden>
+  <div class="sheet sheet-sm" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+    <div class="sheet-head">
+      <h2 id="saveTitle">기록 저장·불러오기</h2>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="note">체크한 기록은 <b>이 브라우저에 자동 저장</b>됩니다. 다른 기기에서 이어 하거나, 브라우저 기록을 지울 때를 대비해 아래 방법으로 따로 보관하세요.</p>
+
+      <h3>1. 내 기록 링크 <small>(가장 간단)</small></h3>
+      <p class="hint">이 링크를 카톡 나에게 보내기나 즐겨찾기에 저장해 두면, 어느 기기에서 열어도 체크가 그대로 불러와집니다.</p>
+      <div class="copy-row"><input id="myLink" readonly><button class="btn" data-copy="myLink">복사</button></div>
+
+      <h3>2. 저장 코드</h3>
+      <div class="copy-row"><input id="myCode" readonly><button class="btn" data-copy="myCode">복사</button></div>
+
+      <h3>3. 파일로 저장 <small>(풀이 메모까지 포함)</small></h3>
+      <button class="btn" id="downloadFile">기록 파일 내려받기 (.json)</button>
+
+      <h3>불러오기</h3>
+      <div class="copy-row"><input id="importCode" placeholder="저장 코드나 내 기록 링크를 붙여 넣으세요"><button class="btn btn-primary" id="importCodeBtn">불러오기</button></div>
+      <label class="btn file-btn">기록 파일 열기<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+
+      <details class="reset">
+        <summary>처음부터 다시 하기</summary>
+        <p class="hint">모든 체크와 메모를 지웁니다. 지우기 전에 파일로 저장해 두세요.</p>
+        <button class="btn btn-danger" id="resetAll">전체 기록 지우기</button>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<footer class="site-footer wrap">
+  문제 출처: 유튜브 <a href="https://www.youtube.com/@elecheatkey" target="_blank" rel="noopener">전기치트키</a> 핵심빈출 영상. 번호별 영상 시각은 영상 자막을 바탕으로 맞췄으며, 표시가 <span class="approx-dot"></span>인 번호는 앞뒤 문제로 추정한 시각입니다.
+</footer>
+
+<script src="data.js"></script>
+<script src="terms.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
