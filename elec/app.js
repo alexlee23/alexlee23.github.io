@@ -2,6 +2,7 @@
   'use strict';
   const SUBJECTS = window.ELEC_DATA;
   const TERMS = window.ELEC_TERMS || [];
+  const PUB = new Set(window.ELEC_PUBLIC_IMGS || []); // 사이트에 올린 그림: img/<key>.jpg
   const KEY = 'elec-check-v1';
   const MARK = { 1: '○', 2: '△', 3: '✕' };
   const $ = (s, r = document) => r.querySelector(s);
@@ -151,7 +152,7 @@
     const c = stats(s);
     const nums = s.problems.map((p) => {
       const m = getMark(s.id, p.n);
-      const hasImg = imgKeySet.has(imgKey(s.id, p.n, 'q')) || (p.qi && p.qi.length);
+      const hasImg = imgKeySet.has(imgKey(s.id, p.n, 'q')) || PUB.has(imgKey(s.id, p.n, 'q')) || (p.qi && p.qi.length);
       return `<button class="num m${m}${p.exact ? '' : ' approx'}${hasImg ? ' has-img' : ''}" data-n="${p.n}" title="${p.n}번${p.exact ? '' : ' (영상 시각 추정)'}">${p.n}${m ? `<span class="mk">${MARK[m]}</span>` : ''}</button>`;
     }).join('');
     app.innerHTML = `
@@ -262,7 +263,9 @@
       let items = [];
       try { items = await getImgs(s.id, n, kind); } catch (e) { /* no idb */ }
       if (!cur || cur.s !== s || cur.n !== n) return;
-      const pub = (p[kind + 'i'] || []).map((src) => `<figure><img src="${esc(src)}" alt="${n}번 ${kind === 'q' ? '문제' : '풀이'}" loading="lazy"></figure>`).join('');
+      const pubList = (p[kind + 'i'] || []).slice();
+      [imgKey(s.id, n, kind), imgKey(s.id, n, kind) + '2', imgKey(s.id, n, kind) + '3'].forEach((k) => { if (PUB.has(k)) pubList.push('img/' + k + '.jpg'); });
+      const pub = pubList.map((src) => `<figure><img src="${esc(src)}" alt="${n}번 ${kind === 'q' ? '문제' : '풀이'}" loading="lazy"></figure>`).join('');
       box.innerHTML = pub + items.map((it) => {
         const u = URL.createObjectURL(it.blob); urls.push(u);
         return `<figure><img src="${u}" alt="${n}번 ${kind === 'q' ? '문제' : '풀이'} 그림"><button class="img-del" data-del="${it.key}" title="이 그림 지우기">지우기</button></figure>`;
