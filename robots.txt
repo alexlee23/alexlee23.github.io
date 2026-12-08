@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alexlee23.github.io/bws-hub/sitemap.xml
