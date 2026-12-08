@@ -168,3 +168,19 @@ kbd { display: inline-block; font: 600 .8rem/1.4 ui-monospace, SFMono-Regular, M
 .term-chips { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin-top: .7rem; font-size: .82rem; white-space: normal; }
 .term-chips .chip { text-decoration: none; padding: .15rem .6rem; font-size: .8rem; }
 .meta { font-size: .85rem; color: var(--muted); }
+
+/* images */
+.img-slot { display: grid; gap: .6rem; }
+.img-slot:empty { display: none; }
+.img-slot figure { margin: 0; position: relative; border: 1px solid var(--line); border-radius: .8rem; overflow: hidden; background: #fff; }
+.img-slot img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.img-del { position: absolute; top: .4rem; right: .4rem; font: inherit; font-size: .75rem; border: 0; border-radius: .5rem; padding: .2rem .5rem; background: rgb(15 23 42 / .65); color: #fff; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.img-slot figure:hover .img-del { opacity: 1; }
+@media (hover: none) { .img-del { opacity: .8; } }
+.img-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 .8rem; }
+.img-tools .hint { margin: 0; }
+.btn-sm { font-size: .8rem; padding: .3rem .7rem; }
+.video-wrap { margin: .2rem 0 .5rem; }
+.video-wrap summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--ink-2); margin-bottom: .5rem; }
+.num.has-img { box-shadow: inset 0 -3px 0 var(--teal); }
+code { font: .8rem ui-monospace, Menlo, monospace; background: #f1f5f9; border-radius: .3rem; padding: 0 .25rem; }

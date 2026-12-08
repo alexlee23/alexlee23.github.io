@@ -42,8 +42,16 @@
     </div>
     <div class="sheet-body">
       <div id="probText" class="prob-text" hidden></div>
-      <div class="video-box" id="videoBox"></div>
-      <p class="hint" id="timeHint"></p>
+      <div id="qImgs" class="img-slot"></div>
+      <div class="img-tools">
+        <label class="btn btn-sm">문제 그림 넣기<input type="file" accept="image/*" multiple hidden data-addimg="q"></label>
+        <span class="hint">또는 캡쳐 후 <kbd>Ctrl</kbd>+<kbd>V</kbd> (풀이를 연 상태면 풀이 그림으로 들어가요)</span>
+      </div>
+      <details class="video-wrap" id="videoWrap">
+        <summary>영상으로 보기</summary>
+        <div class="video-box" id="videoBox"></div>
+        <p class="hint" id="timeHint"></p>
+      </details>
 
       <div class="mark-row">
         <span class="mark-label">이 문제, 풀 수 있나요?</span>
@@ -54,6 +62,10 @@
 
       <button class="btn btn-solve" id="toggleSol">풀이 보기</button>
       <div id="solBox" class="sol-box" hidden>
+        <div id="aImgs" class="img-slot"></div>
+        <div class="img-tools">
+          <label class="btn btn-sm">풀이 그림 넣기<input type="file" accept="image/*" multiple hidden data-addimg="a"></label>
+        </div>
         <div id="solText" class="sol-text"></div>
         <label class="memo-label" for="memo">내 풀이 메모 <small>(공식·포인트를 적어 두면 이 브라우저에 저장됩니다)</small></label>
         <textarea id="memo" rows="4" placeholder="예) F = Q1Q2 / 4πε₀r²  →  Q = √(4πε₀r²F)"></textarea>
@@ -90,6 +102,12 @@
       <h3>불러오기</h3>
       <div class="copy-row"><input id="importCode" placeholder="저장 코드나 내 기록 링크를 붙여 넣으세요"><button class="btn btn-primary" id="importCodeBtn">불러오기</button></div>
       <label class="btn file-btn">기록 파일 열기<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+
+      <h3>문제·풀이 그림 한 번에 불러오기</h3>
+      <p class="hint">자동 캡쳐한 그림 폴더를 고르면 번호에 맞춰 들어갑니다. 파일 이름 예: <code>em_001_q.jpg</code>(전기자기학 1번 문제), <code>em_001_a.jpg</code>(풀이), <code>em_001_a2.jpg</code>(풀이 두 번째 장). 과목 기호: em 전기자기학 · pw 전력공학 · mc 전기기기 · ct 회로이론. 그림은 이 브라우저에만 저장되고 다른 사람에게는 보이지 않습니다.</p>
+      <label class="btn file-btn">그림 폴더 고르기<input type="file" id="importFolder" webkitdirectory multiple hidden></label>
+      <label class="btn file-btn">그림 파일 여러 개 고르기<input type="file" id="importImgs" accept="image/*" multiple hidden></label>
+      <p class="hint" id="imgCount"></p>
 
       <details class="reset">
         <summary>처음부터 다시 하기</summary>

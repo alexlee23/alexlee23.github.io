@@ -33,6 +33,42 @@
     save();
   }
 
+  /* ---------- 그림 저장 (IndexedDB, 이 브라우저에만) ---------- */
+  // key: "em_001_q" / "em_001_a" / "em_001_a2" ...  value: Blob
+  const idb = new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('no idb'));
+    const r = indexedDB.open('elec-check-img', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('img');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  async function tx(mode, fn) {
+    const db = await idb;
+    return new Promise((res, rej) => {
+      const t = db.transaction('img', mode); const st = t.objectStore('img');
+      const out = fn(st); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error);
+    });
+  }
+  const imgKey = (sid, n, kind) => `${sid}_${String(n).padStart(3, '0')}_${kind}`;
+  async function listKeys() { return tx('readonly', (st) => st.getAllKeys()); }
+  async function getImgs(sid, n, kind) {
+    const pre = imgKey(sid, n, kind);
+    const keys = (await listKeys()).filter((k) => k === pre || (k.startsWith(pre) && /^\d+$/.test(k.slice(pre.length))));
+    keys.sort((a, b) => (+(a.slice(pre.length)) || 1) - (+(b.slice(pre.length)) || 1));
+    const out = [];
+    for (const k of keys) out.push({ key: k, blob: await tx('readonly', (st) => st.get(k)) });
+    return out;
+  }
+  async function putImg(key, blob) { return tx('readwrite', (st) => st.put(blob, key)); }
+  async function delImg(key) { return tx('readwrite', (st) => st.delete(key)); }
+  async function nextKey(sid, n, kind) {
+    const have = await getImgs(sid, n, kind);
+    if (!have.length) return imgKey(sid, n, kind);
+    const nums = have.map((h) => +(h.key.slice(imgKey(sid, n, kind).length)) || 1);
+    return imgKey(sid, n, kind) + (Math.max(...nums) + 1);
+  }
+  let imgKeySet = new Set();
+  async function refreshKeySet() { try { imgKeySet = new Set(await listKeys()); } catch (e) { imgKeySet = new Set(); } }
+
   /* ---------- 저장 코드 (체크만, 2비트씩) ---------- */
   function encode() {
     const bits = [];
@@ -115,7 +151,8 @@
     const c = stats(s);
     const nums = s.problems.map((p) => {
       const m = getMark(s.id, p.n);
-      return `<button class="num m${m}${p.exact ? '' : ' approx'}" data-n="${p.n}" title="${p.n}번${p.exact ? '' : ' (영상 시각 추정)'}">${p.n}${m ? `<span class="mk">${MARK[m]}</span>` : ''}</button>`;
+      const hasImg = imgKeySet.has(imgKey(s.id, p.n, 'q')) || (p.qi && p.qi.length);
+      return `<button class="num m${m}${p.exact ? '' : ' approx'}${hasImg ? ' has-img' : ''}" data-n="${p.n}" title="${p.n}번${p.exact ? '' : ' (영상 시각 추정)'}">${p.n}${m ? `<span class="mk">${MARK[m]}</span>` : ''}</button>`;
     }).join('');
     app.innerHTML = `
       <div class="sub-head">
@@ -205,15 +242,72 @@
     $('#videoBox').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${s.video}?start=${p.t}&rel=0&playsinline=1" title="${esc(s.name)} ${n}번 문제 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     $('#timeHint').innerHTML = `영상 ${fmt(p.t)}부터 ${n}번 문제가 나옵니다${p.exact ? '' : ' (앞뒤 문제로 추정한 시각이라 조금 앞뒤로 움직여 찾아 주세요)'}. 문제를 보고 멈춘 뒤 직접 풀어 보세요. · <a href="https://youtu.be/${s.video}?t=${p.t}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>`;
     $('#solBox').hidden = true; $('#toggleSol').textContent = '풀이 보기';
-    $('#solText').innerHTML = p.a ? esc(p.a) : `이 문제의 풀이는 영상 해설에 있어요. 위 영상을 이어서 재생하면 바로 풀이가 나옵니다.<br>모르는 말이 나오면 <a href="#/terms">📖 용어 사전</a>에서 찾아보세요.`;
+    $('#solText').innerHTML = p.a ? esc(p.a) : `풀이 그림이 없으면 위 '영상으로 보기'를 이어서 재생하면 바로 풀이가 나옵니다.<br>모르는 말이 나오면 <a href="#/terms">📖 용어 사전</a>에서 찾아보세요.`;
     const rel = TERMS.filter((x) => s.name.startsWith(x.subject.slice(0, 4)) || (s.id === 'ct' && x.subject.startsWith('회로')));
     if (rel.length) $('#solText').insertAdjacentHTML('beforeend', `<div class="term-chips"><span>${esc(s.name)} 기본 용어:</span>${rel.map((x) => `<a class="chip" href="#/terms/${encodeURIComponent(x.term)}">${esc(x.term)}</a>`).join('')}</div>`);
     $('#memo').value = (state.memos[s.id] && state.memos[s.id][n]) || '';
     paintMarks();
+    showImgs();
     $('#prevProb').disabled = n <= 1; $('#nextProb').disabled = n >= s.count;
     probOv.hidden = false; document.body.style.overflow = 'hidden';
     const h = `#/s/${s.id}/${n}`; if (location.hash !== h) history.replaceState(null, '', h);
   }
+  const urls = [];
+  async function showImgs() {
+    if (!cur) return;
+    const { s, n } = cur; const p = s.problems[n - 1];
+    urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+    for (const kind of ['q', 'a']) {
+      const box = $('#' + kind + 'Imgs');
+      let items = [];
+      try { items = await getImgs(s.id, n, kind); } catch (e) { /* no idb */ }
+      if (!cur || cur.s !== s || cur.n !== n) return;
+      const pub = (p[kind + 'i'] || []).map((src) => `<figure><img src="${esc(src)}" alt="${n}번 ${kind === 'q' ? '문제' : '풀이'}" loading="lazy"></figure>`).join('');
+      box.innerHTML = pub + items.map((it) => {
+        const u = URL.createObjectURL(it.blob); urls.push(u);
+        return `<figure><img src="${u}" alt="${n}번 ${kind === 'q' ? '문제' : '풀이'} 그림"><button class="img-del" data-del="${it.key}" title="이 그림 지우기">지우기</button></figure>`;
+      }).join('');
+      if (kind === 'q') $('#videoWrap').open = !(pub || items.length);
+    }
+  }
+  async function addImgs(kind, files) {
+    if (!cur) return;
+    const imgs = [...files].filter((f) => f.type.startsWith('image/'));
+    for (const f of imgs) await putImg(await nextKey(cur.s.id, cur.n, kind), f);
+    await refreshKeySet();
+    if (imgs.length) { toast(`${kind === 'q' ? '문제' : '풀이'} 그림을 넣었어요.`); showImgs(); }
+  }
+  document.querySelectorAll('[data-addimg]').forEach((inp) => inp.addEventListener('change', async (e) => { await addImgs(inp.dataset.addimg, e.target.files); e.target.value = ''; }));
+  probOv.addEventListener('click', async (e) => {
+    const d = e.target.closest('[data-del]');
+    if (d && confirm('이 그림을 지울까요?')) { await delImg(d.dataset.del); await refreshKeySet(); showImgs(); }
+    const im = e.target.closest('.img-slot img');
+    if (im) window.open(im.src, '_blank');
+  });
+  document.addEventListener('paste', (e) => {
+    if (probOv.hidden || !cur) return;
+    const files = [...(e.clipboardData || {}).items || []].filter((i) => i.type.startsWith('image/')).map((i) => i.getAsFile());
+    if (!files.length) return;
+    e.preventDefault();
+    addImgs($('#solBox').hidden ? 'q' : 'a', files);
+  });
+  async function importImageFiles(files) {
+    const re = /^(em|pw|mc|ct)_(\d{1,3})_(q|a)(\d*)\.(jpe?g|png|webp|gif)$/i;
+    let ok = 0, skip = 0;
+    for (const f of files) {
+      const m = f.name.match(re);
+      if (!m) { skip++; continue; }
+      const key = `${m[1].toLowerCase()}_${m[2].padStart(3, '0')}_${m[3].toLowerCase()}${m[4] && m[4] !== '1' ? m[4] : ''}`;
+      await putImg(key, f); ok++;
+    }
+    await refreshKeySet();
+    toast(`그림 ${ok}장을 불러왔어요${skip ? ` (이름이 맞지 않는 ${skip}개는 건너뜀)` : ''}.`);
+    updateImgCount(); route();
+  }
+  function updateImgCount() { $('#imgCount').textContent = imgKeySet.size ? `지금 이 브라우저에 그림 ${imgKeySet.size}장이 있어요.` : ''; }
+  $('#importFolder').addEventListener('change', (e) => { importImageFiles([...e.target.files]); e.target.value = ''; });
+  $('#importImgs').addEventListener('change', (e) => { importImageFiles([...e.target.files]); e.target.value = ''; });
+
   function closeProb() {
     probOv.hidden = true; document.body.style.overflow = ''; $('#videoBox').innerHTML = '';
     if (cur) { history.replaceState(null, '', `#/s/${cur.s.id}`); renderSubject(cur.s); }
@@ -243,6 +337,7 @@
   /* ---------- 저장·불러오기 창 ---------- */
   const saveOv = $('#saveOverlay');
   function openSave() {
+    updateImgCount();
     $('#myLink').value = myLink(); $('#myCode').value = encode(); $('#importCode').value = '';
     saveOv.hidden = false; document.body.style.overflow = 'hidden';
   }
@@ -335,4 +430,5 @@
   window.addEventListener('hashchange', route);
   if (state.updated) $('#saveState').textContent = '자동 저장됨';
   route();
+  refreshKeySet().then(() => { if (imgKeySet.size && location.hash.startsWith('#/s/') && probOv.hidden) route(); });
 })();
