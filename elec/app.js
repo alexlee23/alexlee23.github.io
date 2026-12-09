@@ -242,7 +242,7 @@
     qt.hidden = !p.q; qt.textContent = p.q || '';
     $('#videoBox').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${s.video}?start=${p.t}&rel=0&playsinline=1" title="${esc(s.name)} ${n}번 문제 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     $('#timeHint').innerHTML = `영상 ${fmt(p.t)}부터 ${n}번 문제가 나옵니다${p.exact ? '' : ' (앞뒤 문제로 추정한 시각이라 조금 앞뒤로 움직여 찾아 주세요)'}. 문제를 보고 멈춘 뒤 직접 풀어 보세요. · <a href="https://youtu.be/${s.video}?t=${p.t}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>`;
-    $('#solBox').hidden = true; $('#toggleSol').textContent = '풀이 보기';
+    $('#solBox').hidden = true;
     $('#solText').innerHTML = p.a ? esc(p.a) : `풀이 그림이 없으면 위 '영상으로 보기'를 이어서 재생하면 바로 풀이가 나옵니다.<br>모르는 말이 나오면 <a href="#/terms">📖 용어 사전</a>에서 찾아보세요.`;
     const rel = TERMS.filter((x) => s.name.startsWith(x.subject.slice(0, 4)) || (s.id === 'ct' && x.subject.startsWith('회로')));
     if (rel.length) $('#solText').insertAdjacentHTML('beforeend', `<div class="term-chips"><span>${esc(s.name)} 기본 용어:</span>${rel.map((x) => `<a class="chip" href="#/terms/${encodeURIComponent(x.term)}">${esc(x.term)}</a>`).join('')}</div>`);
@@ -270,7 +270,11 @@
         const u = URL.createObjectURL(it.blob); urls.push(u);
         return `<figure><img src="${u}" alt="${n}번 ${kind === 'q' ? '문제' : '풀이'} 그림"><button class="img-del" data-del="${it.key}" title="이 그림 지우기">지우기</button></figure>`;
       }).join('');
-      if (kind === 'q') $('#videoWrap').open = !(pub || items.length);
+      const has = !!(pub || items.length);
+      $('#' + kind + 'Empty').hidden = has;
+      if (kind === 'q') $('#videoWrap').open = !has;
+      if (kind === 'a') $('#toggleSol').textContent = $('#solBox').hidden ? (has ? `풀이 보기 (그림 ${pubList.length + items.length}장)` : '풀이 보기 (메모·영상 안내)') : '풀이 닫기';
+      if (kind === 'a') cur.hasA = has;
     }
   }
   async function addImgs(kind, files) {
@@ -278,7 +282,7 @@
     const imgs = [...files].filter((f) => f.type.startsWith('image/'));
     for (const f of imgs) await putImg(await nextKey(cur.s.id, cur.n, kind), f);
     await refreshKeySet();
-    if (imgs.length) { toast(`${kind === 'q' ? '문제' : '풀이'} 그림을 넣었어요.`); showImgs(); }
+    if (imgs.length) { if (kind === 'a') $('#solBox').hidden = false; toast(`${kind === 'q' ? '문제' : '풀이'} 그림을 넣었어요.`); showImgs(); }
   }
   document.querySelectorAll('[data-addimg]').forEach((inp) => inp.addEventListener('change', async (e) => { await addImgs(inp.dataset.addimg, e.target.files); e.target.value = ''; }));
   probOv.addEventListener('click', async (e) => {
@@ -287,12 +291,19 @@
     const im = e.target.closest('.img-slot img');
     if (im) window.open(im.src, '_blank');
   });
+  probOv.addEventListener('dragover', (e) => { const z = e.target.closest('[data-drop]'); if (z) { e.preventDefault(); z.classList.add('drag'); } });
+  probOv.addEventListener('dragleave', (e) => { const z = e.target.closest('[data-drop]'); if (z) z.classList.remove('drag'); });
+  probOv.addEventListener('drop', (e) => {
+    const z = e.target.closest('[data-drop]'); if (!z) return;
+    e.preventDefault(); z.classList.remove('drag');
+    addImgs(z.dataset.drop, e.dataTransfer.files);
+  });
   document.addEventListener('paste', (e) => {
     if (probOv.hidden || !cur) return;
     const files = [...(e.clipboardData || {}).items || []].filter((i) => i.type.startsWith('image/')).map((i) => i.getAsFile());
     if (!files.length) return;
     e.preventDefault();
-    addImgs($('#solBox').hidden ? 'q' : 'a', files);
+    addImgs($('#qEmpty').hidden ? 'a' : 'q', files);
   });
   async function importImageFiles(files) {
     const re = /^(em|pw|mc|ct)_(\d{1,3})_(q|a)(\d*)\.(jpe?g|png|webp|gif)$/i;
@@ -326,7 +337,7 @@
     paintMarks();
   }
   probOv.querySelectorAll('.mark-btn').forEach((b) => b.addEventListener('click', () => mark(+b.dataset.mark)));
-  const toggleSol = () => { const b = $('#solBox'); b.hidden = !b.hidden; $('#toggleSol').textContent = b.hidden ? '풀이 보기' : '풀이 닫기'; };
+  const toggleSol = () => { const b = $('#solBox'); b.hidden = !b.hidden; showImgs(); };
   $('#toggleSol').addEventListener('click', toggleSol);
   $('#memo').addEventListener('input', (e) => {
     if (!cur) return;
@@ -351,8 +362,11 @@
     try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); document.execCommand('copy'); }
     toast('복사했어요. 카톡 나에게 보내기 등에 붙여 넣어 보관하세요.');
   }));
-  $('#downloadFile').addEventListener('click', () => {
-    const data = { app: 'elec-check', version: 1, saved: new Date().toISOString(), code: encode(), marks: state.marks, memos: state.memos };
+  const blobToData = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+  $('#downloadFile').addEventListener('click', async () => {
+    const images = {};
+    try { for (const k of await listKeys()) images[k] = await blobToData(await tx('readonly', (st) => st.get(k))); } catch (e) { /* no idb */ }
+    const data = { app: 'elec-check', version: 1, saved: new Date().toISOString(), code: encode(), marks: state.marks, memos: state.memos, images };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     a.download = `전기기사체크_${new Date().toISOString().slice(0, 10)}.json`;
@@ -371,7 +385,12 @@
     try {
       const d = JSON.parse(await f.text());
       if (!d.marks) throw new Error();
-      if (applyImport(d.marks, d.memos || {})) closeSave();
+      if (applyImport(d.marks, d.memos || {})) {
+        let n = 0;
+        for (const [k, v] of Object.entries(d.images || {})) { if (/^(em|pw|mc|ct)_\d{3}_[qa]\d*$/.test(k)) { await putImg(k, await (await fetch(v)).blob()); n++; } }
+        await refreshKeySet(); if (n) toast(`기록과 그림 ${n}장을 불러왔어요.`);
+        closeSave(); route();
+      }
     } catch (err) { toast('기록 파일을 읽지 못했어요.'); }
     e.target.value = '';
   });

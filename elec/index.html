@@ -42,11 +42,11 @@
     </div>
     <div class="sheet-body">
       <div id="probText" class="prob-text" hidden></div>
-      <div id="qImgs" class="img-slot"></div>
-      <div class="img-tools">
-        <label class="btn btn-sm">문제 그림 넣기<input type="file" accept="image/*" multiple hidden data-addimg="q"></label>
-        <span class="hint">또는 캡쳐 후 <kbd>Ctrl</kbd>+<kbd>V</kbd> (풀이를 연 상태면 풀이 그림으로 들어가요)</span>
-      </div>
+      <section class="pane pane-q">
+        <div class="pane-head"><h3>📄 문제</h3><label class="btn btn-sm">문제 그림 파일 선택<input type="file" accept="image/*" multiple hidden data-addimg="q"></label></div>
+        <div id="qImgs" class="img-slot"></div>
+        <div id="qEmpty" class="drop-zone" data-drop="q">문제 그림이 없어요. <b>문제 그림 파일 선택</b>을 누르거나, 그림을 여기로 끌어 놓으세요.</div>
+      </section>
       <details class="video-wrap" id="videoWrap">
         <summary>영상으로 보기</summary>
         <div class="video-box" id="videoBox"></div>
@@ -60,16 +60,18 @@
         <button class="mark-btn m3" data-mark="3">✕ <small>못 푼다</small></button>
       </div>
 
-      <button class="btn btn-solve" id="toggleSol">풀이 보기</button>
-      <div id="solBox" class="sol-box" hidden>
-        <div id="aImgs" class="img-slot"></div>
-        <div class="img-tools">
-          <label class="btn btn-sm">풀이 그림 넣기<input type="file" accept="image/*" multiple hidden data-addimg="a"></label>
+      <section class="pane pane-a" data-drop="a">
+        <div class="pane-head"><h3>📝 풀이</h3><label class="btn btn-sm btn-primary">풀이 그림 파일 선택<input type="file" accept="image/*" multiple hidden data-addimg="a"></label></div>
+        <div id="aEmpty" class="drop-zone" data-drop="a">풀이 그림이 아직 없어요. <b>풀이 그림 파일 선택</b>을 누르거나, 그림을 여기로 끌어 놓거나, 캡쳐 후 <kbd>Ctrl</kbd>+<kbd>V</kbd> 하세요.</div>
+        <button class="btn btn-solve" id="toggleSol">풀이 보기</button>
+        <div id="solBox" class="sol-box" hidden>
+          <div id="aImgs" class="img-slot"></div>
+          <div id="solText" class="sol-text"></div>
+          <label class="memo-label" for="memo">내 풀이 메모 <small>(공식·포인트를 적어 두면 저장됩니다)</small></label>
+          <textarea id="memo" rows="4" placeholder="예) F = Q1Q2 / 4πε₀r²  →  Q = √(4πε₀r²F)"></textarea>
         </div>
-        <div id="solText" class="sol-text"></div>
-        <label class="memo-label" for="memo">내 풀이 메모 <small>(공식·포인트를 적어 두면 이 브라우저에 저장됩니다)</small></label>
-        <textarea id="memo" rows="4" placeholder="예) F = Q1Q2 / 4πε₀r²  →  Q = √(4πε₀r²F)"></textarea>
-      </div>
+        <p class="hint">넣은 그림은 이 기기 브라우저에 저장됩니다. 다른 기기로 옮기려면 '기록 저장·불러오기 → 파일로 저장'을 쓰세요.</p>
+      </section>
     </div>
     <div class="sheet-foot">
       <button class="btn" id="prevProb">← 이전</button>
@@ -96,7 +98,7 @@
       <h3>2. 저장 코드</h3>
       <div class="copy-row"><input id="myCode" readonly><button class="btn" data-copy="myCode">복사</button></div>
 
-      <h3>3. 파일로 저장 <small>(풀이 메모까지 포함)</small></h3>
+      <h3>3. 파일로 저장 <small>(풀이 메모와 직접 넣은 그림까지 포함)</small></h3>
       <button class="btn" id="downloadFile">기록 파일 내려받기 (.json)</button>
 
       <h3>불러오기</h3>
