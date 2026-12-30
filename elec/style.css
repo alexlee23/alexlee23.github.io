@@ -196,3 +196,9 @@ code { font: .8rem ui-monospace, Menlo, monospace; background: #f1f5f9; border-r
 .pane-a > .hint { margin-top: .6rem; }
 .pane-q .img-slot img { max-width: 620px; margin: 0 auto; }
 .pane-q .img-slot figure { background: #fafafa; }
+
+/* sync */
+.sync-box { border: 1px solid #99f6e4; background: #f0fdfa; border-radius: .9rem; padding: .9rem 1rem; margin-bottom: 1rem; }
+.steps { margin: .4rem 0 .6rem; padding-left: 1.2rem; font-size: .86rem; }
+.steps li { margin: .2rem 0; }
+#syncStatus.err { color: var(--x); }

@@ -18,8 +18,8 @@
     } catch (e) { /* ignore */ }
     return { marks: {}, memos: {}, updated: 0 };
   }
-  function save() {
-    state.updated = Date.now();
+  function save(fromSync) {
+    if (!fromSync) { state.updated = Date.now(); setTimeout(() => Sync.schedulePush(), 0); }
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
       $('#saveState').textContent = '자동 저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
@@ -59,8 +59,10 @@
     for (const k of keys) out.push({ key: k, blob: await tx('readonly', (st) => st.get(k)) });
     return out;
   }
-  async function putImg(key, blob) { return tx('readwrite', (st) => st.put(blob, key)); }
-  async function delImg(key) { return tx('readwrite', (st) => st.delete(key)); }
+  async function putImgLocal(key, blob) { return tx('readwrite', (st) => st.put(blob, key)); }
+  async function delImgLocal(key) { return tx('readwrite', (st) => st.delete(key)); }
+  async function putImg(key, blob) { await putImgLocal(key, blob); Sync.queueUp(key); }
+  async function delImg(key) { await delImgLocal(key); Sync.queueDel(key); }
   async function nextKey(sid, n, kind) {
     const have = await getImgs(sid, n, kind);
     if (!have.length) return imgKey(sid, n, kind);
@@ -69,6 +71,109 @@
   }
   let imgKeySet = new Set();
   async function refreshKeySet() { try { imgKeySet = new Set(await listKeys()); } catch (e) { imgKeySet = new Set(); } }
+
+  /* ---------- 기기 간 동기화 (내 비공개 GitHub 저장소) ----------
+   * 토큰은 각 기기 브라우저(localStorage)에만 저장되고, 사이트·공개 저장소에는 들어가지 않습니다.
+   * 저장 위치: <owner>/<repo>  state.json(체크·메모), img/<key>.jpg(직접 넣은 그림)
+   */
+  const Sync = (() => {
+    const CFG_KEY = 'elec-sync-v1', DONE_KEY = 'elec-synced-keys-v1';
+    let cfg = null; try { cfg = JSON.parse(localStorage.getItem(CFG_KEY)); } catch (e) { /* */ }
+    let stateSha = null, pushTimer = null, busy = Promise.resolve(), lastErr = '';
+    const imgShas = {};
+    const on = () => !!(cfg && cfg.token && cfg.repo);
+    const synced = () => { try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY)) || []); } catch (e) { return new Set(); } };
+    const setSynced = (set) => localStorage.setItem(DONE_KEY, JSON.stringify([...set]));
+    const api = async (path, opt = {}) => {
+      const r = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, {
+        ...opt,
+        headers: { Authorization: `Bearer ${cfg.token}`, Accept: opt.raw ? 'application/vnd.github.raw' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) },
+        cache: 'no-store',
+      });
+      if (r.status === 404 && opt.allow404) return null;
+      if (!r.ok) { const t = await r.text(); throw new Error(`${r.status} ${t.slice(0, 120)}`); }
+      return opt.raw ? r.blob() : (r.status === 204 ? null : r.json());
+    };
+    const b64 = async (blob) => { const d = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); }); return d.slice(d.indexOf(',') + 1); };
+    const utf8b64 = (str) => btoa(unescape(encodeURIComponent(str)));
+    const unb64 = (b) => decodeURIComponent(escape(atob(b.replace(/\n/g, ''))));
+    const status = (msg, err) => { lastErr = err ? msg : ''; const el = $('#syncStatus'); if (el) { el.textContent = msg; el.classList.toggle('err', !!err); } if (err) $('#saveState').textContent = '동기화 오류'; };
+    const run = (fn) => { busy = busy.then(fn).catch((e) => status('동기화 실패: ' + e.message, true)); return busy; };
+
+    async function pushState() {
+      const body = { message: '체크·메모 저장', content: utf8b64(JSON.stringify({ marks: state.marks, memos: state.memos, updated: state.updated }, null, 1)) };
+      if (stateSha) body.sha = stateSha;
+      try { const r = await api('state.json', { method: 'PUT', body: JSON.stringify(body) }); stateSha = r.content.sha; }
+      catch (e) { if (/^409|^422/.test(e.message)) { stateSha = null; await pullState(); return; } throw e; }
+      $('#saveState').textContent = '동기화됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    }
+    async function pullState() {
+      const r = await api('state.json', { allow404: true });
+      if (!r) { stateSha = null; if (state.updated) await pushState(); return false; }
+      stateSha = r.sha;
+      const remote = JSON.parse(unb64(r.content));
+      if ((remote.updated || 0) > (state.updated || 0)) {
+        state.marks = remote.marks || {}; state.memos = remote.memos || {}; state.updated = remote.updated; save(true); return true;
+      }
+      if ((state.updated || 0) > (remote.updated || 0)) await pushState();
+      return false;
+    }
+    async function upload(key) {
+      const blob = await tx('readonly', (st) => st.get(key)); if (!blob) return;
+      const body = { message: '그림 ' + key, content: await b64(blob) };
+      if (imgShas[key]) body.sha = imgShas[key];
+      let r;
+      try { r = await api(`img/${key}.jpg`, { method: 'PUT', body: JSON.stringify(body) }); }
+      catch (e) {
+        if (!/^422|^409/.test(e.message)) throw e;
+        const cur0 = await api(`img/${key}.jpg`, { allow404: true }); body.sha = cur0 && cur0.sha;
+        r = await api(`img/${key}.jpg`, { method: 'PUT', body: JSON.stringify(body) });
+      }
+      imgShas[key] = r.content.sha; const set = synced(); set.add(key); setSynced(set);
+    }
+    async function remove(key) {
+      let sha = imgShas[key];
+      if (!sha) { const r = await api(`img/${key}.jpg`, { allow404: true }); sha = r && r.sha; }
+      if (sha) await api(`img/${key}.jpg`, { method: 'DELETE', body: JSON.stringify({ message: '그림 삭제 ' + key, sha }) });
+      delete imgShas[key]; const set = synced(); set.delete(key); setSynced(set);
+    }
+    async function pullImages() {
+      const list = (await api('img', { allow404: true })) || [];
+      const remote = new Set();
+      list.forEach((f) => { const k = f.name.replace(/\.jpg$/, ''); if (/^(em|pw|mc|ct)_\d{3}_[qa]\d*$/.test(k)) { remote.add(k); imgShas[k] = f.sha; } });
+      const local = new Set(await listKeys()); const done = synced();
+      let down = 0, up = 0, gone = 0;
+      for (const k of remote) if (!local.has(k)) { status(`그림 받는 중... ${++down}`); await putImgLocal(k, await api(`img/${k}.jpg`, { raw: true })); done.add(k); }
+      for (const k of local) if (!remote.has(k)) {
+        if (done.has(k)) { await delImgLocal(k); done.delete(k); gone++; } // 다른 기기에서 지운 그림
+        else { status(`이 기기 그림 올리는 중... ${++up}`); await upload(k); done.add(k); }
+      }
+      setSynced(done);
+      return { down, up, gone };
+    }
+    async function syncAll(quiet) {
+      if (!on()) return;
+      return run(async () => {
+        status('동기화 중...');
+        const changed = await pullState();
+        const r = await pullImages();
+        await refreshKeySet();
+        status(`동기화 완료 (${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}) · 받은 그림 ${r.down} · 올린 그림 ${r.up}${r.gone ? ` · 지운 그림 ${r.gone}` : ''}`);
+        $('#saveState').textContent = '동기화됨';
+        if (changed || r.down || r.gone) { if (probOv.hidden) route(); else showImgs(); }
+        if (!quiet && (r.down || r.up)) toast(`동기화 완료: 받은 그림 ${r.down}장, 올린 그림 ${r.up}장`);
+      });
+    }
+    return {
+      on, syncAll, cfg: () => cfg,
+      configure(c) { cfg = c; localStorage.setItem(CFG_KEY, JSON.stringify(c)); stateSha = null; },
+      disconnect() { cfg = null; localStorage.removeItem(CFG_KEY); status('동기화 꺼짐'); },
+      schedulePush() { if (!on()) return; clearTimeout(pushTimer); pushTimer = setTimeout(() => run(pushState), 2000); },
+      queueUp(key) { if (on()) run(() => upload(key)); },
+      queueDel(key) { if (on()) run(() => remove(key)); },
+      lastErr: () => lastErr,
+    };
+  })();
 
   /* ---------- 저장 코드 (체크만, 2비트씩) ---------- */
   function encode() {
@@ -277,10 +382,20 @@
       if (kind === 'a') cur.hasA = has;
     }
   }
+  async function shrink(file, max = 1600) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+      const out = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85));
+      return out && out.size < file.size ? out : file;
+    } catch (e) { return file; }
+  }
   async function addImgs(kind, files) {
     if (!cur) return;
     const imgs = [...files].filter((f) => f.type.startsWith('image/'));
-    for (const f of imgs) await putImg(await nextKey(cur.s.id, cur.n, kind), f);
+    for (const f of imgs) await putImg(await nextKey(cur.s.id, cur.n, kind), await shrink(f));
     await refreshKeySet();
     if (imgs.length) { if (kind === 'a') $('#solBox').hidden = false; toast(`${kind === 'q' ? '문제' : '풀이'} 그림을 넣었어요.`); showImgs(); }
   }
@@ -351,12 +466,33 @@
   /* ---------- 저장·불러오기 창 ---------- */
   const saveOv = $('#saveOverlay');
   function openSave() {
-    updateImgCount();
+    updateImgCount(); paintSync();
     $('#myLink').value = myLink(); $('#myCode').value = encode(); $('#importCode').value = '';
     saveOv.hidden = false; document.body.style.overflow = 'hidden';
   }
   function closeSave() { saveOv.hidden = true; if (probOv.hidden) document.body.style.overflow = ''; }
   $('#openSave').addEventListener('click', openSave);
+  function paintSync() {
+    const c = Sync.cfg();
+    $('#syncOff').hidden = Sync.on(); $('#syncOn').hidden = !Sync.on();
+    if (c) $('#syncRepo').value = c.repo || 'alexlee23/elec-data';
+    if (Sync.on()) $('#syncRepoShow').textContent = c.repo;
+  }
+  $('#syncConnect').addEventListener('click', async () => {
+    const repo = $('#syncRepo').value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, '');
+    const token = $('#syncToken').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { toast('저장소 이름과 토큰을 넣어 주세요.'); return; }
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repo}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error(r.status === 404 ? '저장소를 찾을 수 없어요 (이름이나 토큰 권한 확인)' : '토큰을 확인해 주세요 (' + r.status + ')');
+      const info = await r.json();
+      if (!info.private && !confirm('이 저장소는 공개라서 올린 풀이를 누구나 볼 수 있어요. 그래도 연결할까요?')) return;
+    } catch (e) { toast(e.message); return; }
+    Sync.configure({ repo, token }); $('#syncToken').value = ''; paintSync();
+    await Sync.syncAll();
+  });
+  $('#syncNow').addEventListener('click', () => Sync.syncAll());
+  $('#syncDisconnect').addEventListener('click', () => { if (confirm('이 기기에서 동기화를 끌까요? (이미 저장된 그림과 기록은 그대로 남아요)')) { Sync.disconnect(); paintSync(); } });
   saveOv.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
     const inp = $('#' + b.dataset.copy);
     try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); document.execCommand('copy'); }
@@ -452,5 +588,7 @@
   window.addEventListener('hashchange', route);
   if (state.updated) $('#saveState').textContent = '자동 저장됨';
   route();
-  refreshKeySet().then(() => { if (imgKeySet.size && location.hash.startsWith('#/s/') && probOv.hidden) route(); });
+  refreshKeySet().then(() => { if (imgKeySet.size && location.hash.startsWith('#/s/') && probOv.hidden) route(); Sync.syncAll(true); });
+  let lastFocusSync = Date.now();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastFocusSync > 60000) { lastFocusSync = Date.now(); Sync.syncAll(true); } });
 })();
