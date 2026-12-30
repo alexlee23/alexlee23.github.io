@@ -53,10 +53,16 @@
   async function listKeys() { return tx('readonly', (st) => st.getAllKeys()); }
   async function getImgs(sid, n, kind) {
     const pre = imgKey(sid, n, kind);
-    const keys = (await listKeys()).filter((k) => k === pre || (k.startsWith(pre) && /^\d+$/.test(k.slice(pre.length))));
+    const local = new Set(await listKeys());
+    const all = new Set([...local, ...Sync.remoteKeys()]);
+    const keys = [...all].filter((k) => k === pre || (k.startsWith(pre) && /^\d+$/.test(k.slice(pre.length))));
     keys.sort((a, b) => (+(a.slice(pre.length)) || 1) - (+(b.slice(pre.length)) || 1));
     const out = [];
-    for (const k of keys) out.push({ key: k, blob: await tx('readonly', (st) => st.get(k)) });
+    for (const k of keys) {
+      let blob = local.has(k) ? await tx('readonly', (st) => st.get(k)) : null;
+      if (!blob) { try { blob = await Sync.fetchImg(k); } catch (e) { continue; } }
+      if (blob) out.push({ key: k, blob });
+    }
     return out;
   }
   async function putImgLocal(key, blob) { return tx('readwrite', (st) => st.put(blob, key)); }
@@ -70,7 +76,7 @@
     return imgKey(sid, n, kind) + (Math.max(...nums) + 1);
   }
   let imgKeySet = new Set();
-  async function refreshKeySet() { try { imgKeySet = new Set(await listKeys()); } catch (e) { imgKeySet = new Set(); } }
+  async function refreshKeySet() { try { imgKeySet = new Set([...(await listKeys()), ...Sync.remoteKeys()]); } catch (e) { imgKeySet = new Set(Sync.remoteKeys()); } }
 
   /* ---------- 기기 간 동기화 (내 비공개 GitHub 저장소) ----------
    * 토큰은 각 기기 브라우저(localStorage)에만 저장되고, 사이트·공개 저장소에는 들어가지 않습니다.
@@ -80,7 +86,7 @@
     const CFG_KEY = 'elec-sync-v1', DONE_KEY = 'elec-synced-keys-v1';
     let cfg = null; try { cfg = JSON.parse(localStorage.getItem(CFG_KEY)); } catch (e) { /* */ }
     let stateSha = null, pushTimer = null, busy = Promise.resolve(), lastErr = '';
-    const imgShas = {};
+    const imgShas = {}; let remoteSet = new Set();
     const on = () => !!(cfg && cfg.token && cfg.repo);
     const synced = () => { try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY)) || []); } catch (e) { return new Set(); } };
     const setSynced = (set) => localStorage.setItem(DONE_KEY, JSON.stringify([...set]));
@@ -129,13 +135,13 @@
         const cur0 = await api(`img/${key}.jpg`, { allow404: true }); body.sha = cur0 && cur0.sha;
         r = await api(`img/${key}.jpg`, { method: 'PUT', body: JSON.stringify(body) });
       }
-      imgShas[key] = r.content.sha; const set = synced(); set.add(key); setSynced(set);
+      imgShas[key] = r.content.sha; remoteSet.add(key); const set = synced(); set.add(key); setSynced(set);
     }
     async function remove(key) {
       let sha = imgShas[key];
       if (!sha) { const r = await api(`img/${key}.jpg`, { allow404: true }); sha = r && r.sha; }
       if (sha) await api(`img/${key}.jpg`, { method: 'DELETE', body: JSON.stringify({ message: '그림 삭제 ' + key, sha }) });
-      delete imgShas[key]; const set = synced(); set.delete(key); setSynced(set);
+      delete imgShas[key]; remoteSet.delete(key); const set = synced(); set.delete(key); setSynced(set);
     }
     async function pullImages() {
       const list = (await api('img', { allow404: true })) || [];
@@ -143,7 +149,8 @@
       list.forEach((f) => { const k = f.name.replace(/\.jpg$/, ''); if (/^(em|pw|mc|ct)_\d{3}_[qa]\d*$/.test(k)) { remote.add(k); imgShas[k] = f.sha; } });
       const local = new Set(await listKeys()); const done = synced();
       let down = 0, up = 0, gone = 0;
-      for (const k of remote) if (!local.has(k)) { status(`그림 받는 중... ${++down}`); await putImgLocal(k, await api(`img/${k}.jpg`, { raw: true })); done.add(k); }
+      remoteSet = remote; // 다른 기기 그림은 문제를 열 때 받아옵니다 (데이터 절약)
+      down = [...remote].filter((k) => !local.has(k)).length;
       for (const k of local) if (!remote.has(k)) {
         if (done.has(k)) { await delImgLocal(k); done.delete(k); gone++; } // 다른 기기에서 지운 그림
         else { status(`이 기기 그림 올리는 중... ${++up}`); await upload(k); done.add(k); }
@@ -158,14 +165,20 @@
         const changed = await pullState();
         const r = await pullImages();
         await refreshKeySet();
-        status(`동기화 완료 (${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}) · 받은 그림 ${r.down} · 올린 그림 ${r.up}${r.gone ? ` · 지운 그림 ${r.gone}` : ''}`);
+        status(`동기화 완료 (${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}) · 저장소 그림 ${remoteSet.size} · 올린 그림 ${r.up}${r.gone ? ` · 지운 그림 ${r.gone}` : ''}`);
         $('#saveState').textContent = '동기화됨';
         if (changed || r.down || r.gone) { if (probOv.hidden) route(); else showImgs(); }
-        if (!quiet && (r.down || r.up)) toast(`동기화 완료: 받은 그림 ${r.down}장, 올린 그림 ${r.up}장`);
+        if (!quiet) toast(`동기화 완료: 저장소 그림 ${remoteSet.size}장${r.up ? `, 올린 그림 ${r.up}장` : ''}`);
       });
     }
+    async function fetchImg(key) {
+      if (!on() || !remoteSet.has(key)) return null;
+      const blob = await api(`img/${key}.jpg`, { raw: true });
+      await putImgLocal(key, blob); const set = synced(); set.add(key); setSynced(set);
+      return blob;
+    }
     return {
-      on, syncAll, cfg: () => cfg,
+      on, syncAll, fetchImg, remoteKeys: () => (on() ? [...remoteSet] : []), cfg: () => cfg,
       configure(c) { cfg = c; localStorage.setItem(CFG_KEY, JSON.stringify(c)); stateSha = null; },
       disconnect() { cfg = null; localStorage.removeItem(CFG_KEY); status('동기화 꺼짐'); },
       schedulePush() { if (!on()) return; clearTimeout(pushTimer); pushTimer = setTimeout(() => run(pushState), 2000); },
