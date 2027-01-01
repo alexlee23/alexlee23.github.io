@@ -36,24 +36,60 @@ function renderSummary(){
 }
 
 /* ---------- 매물 (법원경매정보 물건 카드 구성) ---------- */
+/* ---------- 선택 · 찜 · 비교 ---------- */
+const FKEY='samik3_fav';
+const getFav=()=>{try{return JSON.parse(localStorage.getItem(FKEY)||'[]')}catch(e){return []}};
+const setFav=a=>localStorage.setItem(FKEY,JSON.stringify(a));
+const SEL={L:new Set(),A:new Set(),F:new Set()},VIS={L:[],A:[],F:[]};
+const fc=f=>f>=75?'var(--green)':f>=50?'var(--blue)':'#b45309';
+function N(k){
+  if(k[0]==='L'){const x=LISTINGS[+k.slice(1)];if(!x)return null;const url=x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx;
+    return {k,t:x.apt,kind:'매물',tag:'<span class="badge '+LV[x.lv][1]+'">'+LV[x.lv][0]+'</span>',price:x.price,ex:pyNum(x.py)*3.3058,area:esc(x.py),loc:esc(x.dong),rooms:/방3/.test(x.quote)?'3개 확인':'미확인',yr:'미확인',proj:esc(x.proj),note:'“'+esc(x.quote)+'”',fit:'-',mf:'미확인',pk:'미확인',
+      links:'<a class="pbtn sm" href="'+url+'" target="_blank" rel="noopener">원문·사진</a><br>'+go2(x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)}}
+  const a=APTS[+k.slice(1)];if(!a)return null;const f=fit(a,(+$('#bud').value||0)*10000);
+  return {k,t:a.n,kind:'아파트',tag:a.remodel?'<span class="badge warn">리모델링 후보</span>':(a.re?'<span class="badge">정비사업</span>':''),price:a.p,ex:a.ex,area:a.ex+'㎡ ('+py(a.ex)+')',loc:esc(a.a)+'<br><small>삼익 3동까지 약 '+a.d+'km</small>',rooms:a.rooms===3?'3개 확인':'미확인',yr:a.yr?a.yr+'년':'미확인',proj:a.re?esc(a.re):'-',note:esc(a.k)+' · '+esc(a.src),
+    fit:'<b style="color:'+fc(f)+'">'+f+'%</b>',mf:esc(a.mf||'미확인'),pk:esc(a.pk||'미확인'),
+    links:(a.link?'<a class="pbtn sm" href="'+DG+a.link+'" target="_blank" rel="noopener">매물</a><br>':'')+go2(a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''),a.a)}
+}
+const ROWS=[['구분',n=>n.kind+(n.tag?'<br>'+n.tag:'')],['가격',n=>'<b class="neg">'+won(n.price)+'</b>'],['면적',n=>n.area],['방 수',n=>n.rooms],['연식',n=>n.yr],['위치',n=>n.loc],['적합도',n=>n.fit],['관리비',n=>n.mf],['주차',n=>n.pk],['정비사업',n=>'<small>'+n.proj+'</small>'],['설명·출처',n=>'<small>'+n.note+'</small>'],['바로 보기',n=>n.links]];
+function ctl(k,g){const on=getFav().includes(k);return `<span class="ctl"><label class="pick"><input type="checkbox" data-g="${g}" data-k="${k}" ${SEL[g].has(k)?'checked':''}> 선택</label><button type="button" class="fav${on?' on':''}" data-k="${k}">${on?'♥ 찜함':'♡ 찜'}</button></span>`}
+function cmpBar(g){return `<div class="cbar"><button type="button" class="go sm" data-cmp="${g}">선택한 매물 비교하기 (<span class="cn" data-g="${g}">${SEL[g].size}</span>)</button><button type="button" class="pbtn l" data-all="${g}">모두 선택</button><button type="button" class="pbtn l" data-none="${g}">선택 해제</button></div>`}
+function syncCtl(g){$$('.pick input[data-g="'+g+'"]').forEach(c=>c.checked=SEL[g].has(c.dataset.k));$$('.cn[data-g="'+g+'"]').forEach(x=>x.textContent=SEL[g].size)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(window.__tt);window.__tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function runCmp(g,scroll){const so=($('#csort'+g)||{}).value||'p';const items=[...SEL[g]].map(N).filter(Boolean).sort((a,b)=>so==='a'?b.ex-a.ex:a.price-b.price);
+  items.forEach(n=>n._t=n.t);const el=$('#cmp'+g);
+  if(!items.length){el.innerHTML='<p class="note center">비교할 매물의 “선택”을 먼저 체크하세요.</p>';return}
+  cmpTable(el,items,ROWS,'비교표');
+  el.querySelector('.cmph').insertAdjacentHTML('beforeend',`<select id="csort${g}" class="csel" aria-label="비교표 정렬"><option value="p"${so==='p'?' selected':''}>금액 낮은 순</option><option value="a"${so==='a'?' selected':''}>면적 큰 순</option></select>`);
+  $('#csort'+g).onchange=()=>runCmp(g);if(scroll)el.scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('change',e=>{const c=e.target;if(c.matches&&c.matches('.pick input')){const g=c.dataset.g;c.checked?SEL[g].add(c.dataset.k):SEL[g].delete(c.dataset.k);syncCtl(g)}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.classList.contains('fav')){let f=getFav();const k=b.dataset.k;
+    if(f.includes(k)){f=f.filter(x=>x!==k);SEL.F.delete(k);toast('찜을 뺐어요')}else{if(f.length>=10){toast('찜은 10개까지 할 수 있어요. 찜한 매물에서 하나를 빼 주세요.');return}f.push(k);toast('찜했어요 ('+f.length+'/10)')}
+    setFav(f);$$('.fav[data-k="'+k+'"]').forEach(x=>{const on=f.includes(k);x.classList.toggle('on',on);x.textContent=on?'♥ 찜함':'♡ 찜'});renderFav();return}
+  if(b.dataset.cmp){runCmp(b.dataset.cmp,true);return}
+  if(b.dataset.all){const g=b.dataset.all;VIS[g].forEach(k=>SEL[g].add(k));syncCtl(g);return}
+  if(b.dataset.none){const g=b.dataset.none;SEL[g].clear();syncCtl(g);$('#cmp'+g).innerHTML='';return}
+});
+function renderFav(){const f=getFav().filter(k=>N(k));VIS.F=f;$('#fcnt').textContent=f.length;$('#hfav').textContent='찜 '+f.length+'/10';
+  $('#flist').innerHTML=f.length?f.map(k=>{const n=N(k);return `<div class="arow"><div class="ainfo">${ctl(k,'F')} <b>${esc(n.t)}</b> <small>${n.kind}</small><div class="meta2">${won(n.price)} · ${n.area} · ${n.loc.replace(/<br>.*$/,'')}</div></div></div>`}).join('')+cmpBar('F'):'<p class="note center">아직 찜한 매물이 없어요. 매물이나 아파트 옆 “♡ 찜”을 누르면 여기 모여요. 이 브라우저에 최대 10개까지 저장돼요.</p>';
+  if(!f.length)$('#cmpF').innerHTML='';}
+
 function renderListings(){
-  const f=$('#lvf .on').dataset.v;
-  const so=$('#lsort').value;const L=LISTINGS.filter(x=>f==='all'||x.lv===f).map(x=>Object.assign({_k:'L'+LISTINGS.indexOf(x),_t:x.apt},x)).sort((a,b)=>so==='p'?a.price-b.price:so==='a'?pyNum(b.py)-pyNum(a.py):a.lv.localeCompare(b.lv));window.__LS=L;
+  const f=$('#lvf .on').dataset.v,so=$('#lsort').value;
+  const L=LISTINGS.map((x,i)=>Object.assign({_k:'L'+i},x)).filter(x=>f==='all'||x.lv===f).sort((a,b)=>so==='p'?a.price-b.price:so==='a'?pyNum(b.py)-pyNum(a.py):a.lv.localeCompare(b.lv));
+  VIS.L=L.map(x=>x._k);
   $('#lst').innerHTML=L.map(x=>{const[lb,tn]=LV[x.lv];const url=x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx;
-   return `<article class="acard"><div class="ahead"><label class="pick"><input type="checkbox" data-k="${x._k}" ${window.__off&&__off[x._k]?'':'checked'}> 비교</label><span>당근부동산 ${x.id?'매물번호 '+x.id:'삼익 단지 페이지'}</span><span class="badge ${tn}">${lb}</span></div>
+   return `<article class="acard"><div class="ahead">${ctl(x._k,'L')}<span>당근부동산 ${x.id?'매물번호 '+x.id:'삼익 단지 페이지'}</span><span class="badge ${tn}">${lb}</span></div>
    <table class="atbl"><tr><th>소재지</th><td>${esc(x.dong)}</td><th>물건 종류</th><td>${esc(x.type)}</td></tr>
    <tr><th>단지</th><td>${esc(x.apt)}</td><th>면적</th><td>${esc(x.py)}</td></tr>
    <tr><th>매매가</th><td class="pr">${won(x.price)}</td><th>확인일</th><td>${BASE_DATE}</td></tr>
    <tr><th>정비사업</th><td colspan="3">${esc(x.proj)}</td></tr>
    <tr><th>매물 설명</th><td colspan="3" class="q">“${esc(x.quote)}”</td></tr>
    <tr><th>메모</th><td colspan="3">${esc(x.note)}</td></tr></table>
-   <a class="pbtn" href="${url}" target="_blank" rel="noopener">원문과 사진 보기</a> ${go2((x.dong.split(' ').pop())+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)}</article>`}).join('')||'<p class="note">조건에 맞는 매물이 없어요.</p>';
-  $$('#lst .pick input').forEach(c=>c.onchange=()=>{window.__off=window.__off||{};__off[c.dataset.k]=!c.checked;lcmp()});lcmp();
+   <a class="pbtn" href="${url}" target="_blank" rel="noopener">원문과 사진 보기</a> ${go2(x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)}</article>`}).join('')||'<p class="note">조건에 맞는 매물이 없어요.</p>';
+  $('#lbar').innerHTML=cmpBar('L');
 }
-function lcmp(){const off=window.__off||{};cmpTable($('#lcmp'),(window.__LS||[]).filter(x=>!off[x._k]),[
- ['구분',x=>'<span class="badge '+LV[x.lv][1]+'">'+LV[x.lv][0]+'</span>'],['매매가',x=>'<b class="neg">'+won(x.price)+'</b>'],['면적',x=>esc(x.py)],['물건 종류',x=>esc(x.type)],['소재지',x=>esc(x.dong)],
- ['정비사업',x=>'<small>'+esc(x.proj)+'</small>'],['설명 핵심',x=>'<small>'+esc(x.quote)+'</small>'],['확인일',()=>BASE_DATE],
- ['바로 보기',x=>'<a class="pbtn sm" href="'+(x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx)+'" target="_blank" rel="noopener">원문·사진</a><br>'+go2(x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)]],'매물 비교표')}
 $('#lsort').addEventListener('change',renderListings);
 
 $$('#lvf button').forEach(b=>b.onclick=()=>{$$('#lvf button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderListings()});
@@ -69,11 +105,11 @@ function renderProjects(){
 
 /* ---------- 시나리오 ---------- */
 const KEYS=['sa','sb','sfee','stax','sdebt','buyR','contrib','rentDep','rentMon','jeonse','buyA','buyO','sup','ppy'];
-const DEF={sa:19000,sb:19000,sfee:160,stax:0,sdebt:0,buyR:25000,contrib:20000,rentDep:1000,rentMon:48,jeonse:4000,buyA:33500,buyO:25000,sup:30,ppy:225};
+const DEF={sa:20000,sb:19000,sfee:160,stax:0,sdebt:0,buyR:25000,contrib:20000,rentDep:1000,rentMon:48,jeonse:4000,buyA:33500,buyO:25000,sup:30,ppy:225};
 function vals(){const v={};KEYS.forEach(k=>{const e=$('#'+k);v[k]=e?(+e.value||0):DEF[k]});return v}
-function loadS(){let s={};try{s=JSON.parse(localStorage.getItem('samik3')||'{}')}catch(e){}KEYS.forEach(k=>{const e=$('#'+k);if(e)e.value=s[k]!=null?s[k]:DEF[k]})}
+function loadS(){let s={};try{s=JSON.parse(localStorage.getItem('samik3v2')||'{}')}catch(e){}KEYS.forEach(k=>{const e=$('#'+k);if(e)e.value=s[k]!=null?s[k]:DEF[k]})}
 function renderScen(){
-  const v=vals();localStorage.setItem('samik3',JSON.stringify(v));
+  const v=vals();localStorage.setItem('samik3v2',JSON.stringify(v));
   const cash=v.sa+v.sb-v.sfee-v.stax-v.sdebt;const acq=p=>p*0.011+100; // 6억 이하 1주택 1.1% + 등기·법무 약 100만 가정
   const S=[
    {t:'A. 입주권 사서 직접 입주',tag:'조합 이주 전까지 거주',need:v.buyR+acq(v.buyR),later:v.contrib,mon:'관리비만 (노후 단지)',
@@ -100,7 +136,7 @@ function renderScen(){
    <b>전략</b><ol class="plan">${s.plan.map(x=>'<li>'+x+'</li>').join('')}</ol></div>`}).join('');
 }
 KEYS.forEach(k=>{const e=$('#'+k);if(e)e.addEventListener('input',renderScen)});
-$('#sreset').onclick=()=>{localStorage.removeItem('samik3');loadS();renderScen()};
+$('#sreset').onclick=()=>{localStorage.removeItem('samik3v2');loadS();renderScen()};
 
 /* ---------- 방 3개 아파트 조회 ---------- */
 function fit(a,bud){
@@ -111,20 +147,15 @@ function fit(a,bud){
   return Math.max(1,Math.min(100,Math.round(sp*.45+sz*.25+sd*.15+sa*.15)));
 }
 function renderApts(){
-  const bud=(+$('#bud').value||0)*10000,min=+$('#minex').value;
-  const so=$('#asort').value;const A=APTS.filter(a=>a.ex>=min||a.rooms===3).map(a=>Object.assign({f:fit(a,bud),_k:a.n+a.a,_t:a.n},a)).sort((x,y)=>so==='p'?x.p-y.p:so==='a'?y.ex-x.ex:y.f-x.f);window.__AS=A;
-  $('#acnt').textContent=A.length+'곳';
-  $('#alist').innerHTML=A.map(a=>`<div class="arow"><div class="ainfo"><label class="pick"><input type="checkbox" data-k="${esc(a._k)}" ${window.__aoff&&__aoff[a._k]?'':'checked'}> 비교</label> <b>${esc(a.n)}</b> <small>${esc(a.a)}</small>${a.remodel?' <span class="badge warn">리모델링 후보</span>':''}${a.re?' <span class="badge">'+esc(a.re)+'</span>':''}
+  const bud=(+$('#bud').value||0)*10000,min=+$('#minex').value,so=$('#asort').value;
+  const A=APTS.map((a,i)=>Object.assign({f:fit(a,bud),_k:'A'+i},a)).filter(a=>a.ex>=min||a.rooms===3).sort((x,y)=>so==='p'?x.p-y.p:so==='a'?y.ex-x.ex:y.f-x.f);
+  VIS.A=A.map(a=>a._k);$('#acnt').textContent=A.length+'곳';
+  $('#alist').innerHTML=A.map(a=>`<div class="arow"><div class="ainfo">${ctl(a._k,'A')} <b>${esc(a.n)}</b> <small>${esc(a.a)}</small>${a.remodel?' <span class="badge warn">리모델링 후보</span>':''}${a.re?' <span class="badge">'+esc(a.re)+'</span>':''}
    <div class="meta2">전용 ${a.ex}㎡ · ${won(a.p)} (${esc(a.k)}) · 방 ${a.rooms===3?'3개 확인':'미확인'} · ${a.yr?a.yr+'년':'연식 미확인'} · 삼익 3동에서 약 ${a.d}km${a.mf?' · 관리비 '+esc(a.mf):''}</div>
    <div style="margin-top:6px">${go2(a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''),a.a)}</div><small class="src">출처: ${esc(a.src)}${a.link?' · <a href="'+DG+a.link+'" target="_blank" rel="noopener">매물 보기</a>':''}</small></div>
-   <div class="fit"><div class="fbar"><i style="width:${a.f}%;background:${a.f>=75?'var(--green)':a.f>=50?'var(--blue)':'#b45309'}"></i></div><b>${a.f}%</b></div></div>`).join('');
-  $$('#alist .pick input').forEach(c=>c.onchange=()=>{window.__aoff=window.__aoff||{};__aoff[c.dataset.k]=!c.checked;acmp()});acmp();
+   <div class="fit"><div class="fbar"><i style="width:${a.f}%;background:${fc(a.f)}"></i></div><b>${a.f}%</b></div></div>`).join('');
+  $('#abar').innerHTML=cmpBar('A');if($('#cmpA').innerHTML)runCmp('A');
 }
-function acmp(){const off=window.__aoff||{};cmpTable($('#acmp'),(window.__AS||[]).filter(a=>!off[a._k]),[
- ['적합도',a=>'<b style="color:'+(a.f>=75?'var(--green)':a.f>=50?'var(--blue)':'#b45309')+'">'+a.f+'%</b>'],['가격',a=>'<b class="neg">'+won(a.p)+'</b>'],['가격 기준',a=>'<small>'+esc(a.k)+'</small>'],
- ['전용면적',a=>a.ex+'㎡ ('+py(a.ex)+')'],['방 수',a=>a.rooms===3?'3개 확인':'미확인'],['연식',a=>a.yr?a.yr+'년':'미확인'],['위치',a=>esc(a.a)],['삼익 3동까지',a=>'약 '+a.d+'km'],
- ['관리비',a=>esc(a.mf||'미확인')],['주차',a=>esc(a.pk||'미확인')],['정비사업',a=>a.re?'<small>'+esc(a.re)+'</small>':'-'],['리모델링 후보',a=>a.remodel?'예':'-'],['출처',a=>'<small>'+esc(a.src)+'</small>'],
- ['바로 보기',a=>(a.link?'<a class="pbtn sm" href="'+DG+a.link+'" target="_blank" rel="noopener">매물</a><br>':'')+go2(a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''),a.a)]],'아파트 비교표')}
 $('#asort').addEventListener('change',renderApts);
 
 $('#agoBtn').onclick=()=>{renderApts();$('#alist').scrollIntoView({behavior:'smooth',block:'start'})};
@@ -133,5 +164,5 @@ $('#agoBtn').onclick=()=>{renderApts();$('#alist').scrollIntoView({behavior:'smo
 /* ---------- 고정 정보 ---------- */
 $('#tfacts').innerHTML=TARGET.facts.map(f=>`<tr><th class="l">${f[0]}</th><td class="l">${esc(f[1])}</td><td><span class="dot ${f[2]}"></span></td><td class="l"><small>${esc(f[3])}</small></td></tr>`).join('');
 $('#chk').innerHTML=CHECKS.map(c=>`<tr><td class="l">${esc(c[0])}</td><td class="l">${esc(c[1])}</td><td><span class="dot ${c[2]}"></span></td></tr>`).join('');
-loadS();
+loadS();renderFav();
 })();
