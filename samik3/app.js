@@ -172,7 +172,6 @@ $('#agoBtn').onclick=()=>{renderApts();$('#alist').scrollIntoView({behavior:'smo
 $('#tfacts').innerHTML=TARGET.facts.map(f=>`<tr><th class="l">${f[0]}</th><td class="l">${esc(f[1])}</td><td><span class="dot ${f[2]}"></span></td><td class="l"><small>${esc(f[3])}</small></td></tr>`).join('');
 $('#chk').innerHTML=CHECKS.map(c=>`<tr><td class="l">${esc(c[0])}</td><td class="l">${esc(c[1])}</td><td><span class="dot ${c[2]}"></span></td></tr>`).join('');
 loadS();renderFav();
-})();
 
 function renderSpec(){const C=['삼익아파트 3동','삼익아파트 1동','삼익아파트 2동','삼익아파트 5동','부천동성아파트','송내동 성우아파트','청천대진아파트'];
  const I=C.map(PI);const R=[['진행률',i=>pbar(i.st)],['시공사',i=>V(i,'cons')],['도급액(공사비)',i=>V(i,'amt')],['조합원 분담금',i=>V(i,'contrib')],['세대 구성',i=>V(i,'units')],['조합원 : 일반분양',i=>genR(i)],['입주 예정',i=>V(i,'move')],['일반분양가',i=>V(i,'price')],['그 밖에 알아둘 점',i=>V(i,'etc')],['근거',i=>'<small>'+V(i,'src')+'</small>']];
@@ -180,3 +179,4 @@ function renderSpec(){const C=['삼익아파트 3동','삼익아파트 1동','�
  $('#spec').innerHTML=R.map(r=>'<tr><td class="l">'+r[0]+'</td>'+I.map(i=>'<td class="l"><small>'+r[1](i)+'</small></td>').join('')+'</tr>').join('')+
  '<tr><td class="l">시행</td><td colspan="7" class="l">각 정비사업조합 (조합 시행)</td></tr><tr><td class="l">마감재 업체</td><td colspan="7" class="l">공개 자료 없음 · 조합 총회 자료에서 확인</td></tr><tr><td class="l">예상 관리비 (전용 59㎡)</td><td colspan="7" class="l">월 약 16만~22만원 추정 · 경기도 소규모 신축 공용관리비 ㎡당 약 2,700~3,700원으로 잡은 일반 추정이라 단지마다 달라요</td></tr>';}
 renderSpec();
+})();
