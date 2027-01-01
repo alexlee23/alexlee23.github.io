@@ -130,7 +130,7 @@ function renderScen(){
     plan:['월세는 주변 확인값(1,000/48만원) 기준으로 보수적으로','전세는 보증보험 가입 가능한 집으로','이주 일정이 나오면 세입자에게 바로 알리기']},
    {t:'C. 방 3개 일반 아파트 사서 바로 입주',tag:'어머니 편의 우선',need:v.buyA+acq(v.buyA),later:0,mon:'관리비 (단지마다 다름)',
     pro:['이사 한 번으로 끝나요','분담금 걱정이 없어요'],con:['새 아파트로 바뀌는 시세 차익은 기대하기 어려워요'],
-    plan:['아래 “방 3개 아파트 조회”에서 예산 맞는 곳 고르기','엘리베이터·계단 유무를 꼭 확인(어머니 동선)','관리비·주차는 매물에서 확인']},
+    plan:['위 메뉴 “방 3개 조회”에서 예산 맞는 곳 고르기','엘리베이터·계단 유무를 꼭 확인(어머니 동선)','관리비·주차는 매물에서 확인']},
    {t:'D. 구축 사서 리모델링 후 입주',tag:'두리하이츠 같은 집',need:v.buyO+acq(v.buyO)+v.sup*v.ppy,later:0,mon:'관리비 (대표님이 본 두리하이츠 매물은 2만원)',
     pro:['넓은 평수를 싸게 사서 새집처럼 쓸 수 있어요','공사 범위를 조절해 비용을 맞출 수 있어요'],
     con:['공사 기간(보통 4~6주) 동안 머물 곳이 필요해요','배관·샷시 상태에 따라 비용이 늘 수 있어요'],
@@ -189,6 +189,6 @@ $$('.secx').forEach(b=>b.onclick=()=>{b.closest('section').hidden=true;window.sc
   ['송내동 성우아파트','소규모재건축 128세대','2026-09','2028-08',0,'착공(부천시 정비사업 현황 2026-09) → 입주 예정 2028-08(입주자모집공고) 약 23개월'],
   ['삼익아파트 3동','가로주택 156세대','2028-11','2030-11',1,'추정: 착공 기한(인가 후 72개월, 2028-11경) + 보통 2년. 실제 착공일은 미확인']];
  const now=m('2027-01');let g='<div class="gx">'+[2024,2025,2026,2027,2028,2029,2030,2031].map(y=>`<span style="left:${(y*12-T0)/W*100}%">${y}</span>`).join('')+`<i class="now" style="left:${(now-T0)/W*100}%"><b>지금</b></i></div>`;
- g+=R.map(r=>{const l=(m(r[2])-T0)/W*100,w=(m(r[3])-m(r[2]))/W*100;return `<div class="gr"><div class="gn"><b>${r[0]}</b><small>${r[1]}</small></div><div class="gt"><i class="now" style="left:${(now-T0)/W*100}%"></i><div class="gb${r[4]?' est':''}" style="left:${l}%;width:${w}%"><span>착공 ${r[2]}</span><span>준공 ${r[3]}</span></div></div><div class="gm"><small>${r[5]}</small></div></div>`}).join('');
+ g+=R.map(r=>{const l=(m(r[2])-T0)/W*100,w=(m(r[3])-m(r[2]))/W*100;return `<div class="gr"><div class="gn"><b>${r[0]}</b><small>${r[1]}</small></div><div class="gt"><i class="now" style="left:${(now-T0)/W*100}%"></i><div class="gb${r[4]?' est':''}" style="left:${l}%;width:${w}%"><span>착공 ${r[2]}</span><span>${r[0]==='송내1-1구역'?'계약 끝':'준공'} ${r[3]}</span></div></div><div class="gm"><small>${r[5]}</small></div></div>`}).join('');
  $('#gantt').innerHTML=g;})();
 })();
