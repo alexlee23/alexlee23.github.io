@@ -66,6 +66,7 @@ input[type=number]{width:120px}label.f{display:flex;flex-direction:column;gap:4p
 .checks li{counter-increment:c;background:#fff;border-radius:18px;padding:18px 22px 18px 62px;position:relative;margin-top:10px;font-size:15px}
 .checks li:before{content:counter(c);position:absolute;left:20px;top:17px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .warnbox{background:#fff3e0;color:#7a4b00;border-radius:16px;padding:14px 18px;margin-top:18px;font-size:15px}
+.go2{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle}.go2 a{font-size:12px;font-weight:700;text-decoration:none;border-radius:999px;padding:6px 10px;white-space:nowrap}.go2 .nv{background:#03c75a;color:#fff}.go2 .dg{background:#ff6f0f;color:#fff}
 footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer p+p{margin-top:6px}footer a{color:var(--blue)}
 @media(max-width:860px){.hero .wrap{flex-direction:column;align-items:flex-start}.hero h1{font-size:30px}.bld{display:none}.conds{grid-template-columns:1fr 1fr}.grid2,.pc{grid-template-columns:1fr}.nav ul{display:none}.inputs{grid-template-columns:1fr 1fr}.arow{flex-direction:column;align-items:stretch}}
 </style>
@@ -93,7 +94,7 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <section id="lis" class="gray"><div class="wrap"><h2>매물 목록</h2><p class="lead">법원경매정보 물건 카드처럼 소재지 · 가격 · 사업 단계 · 확인 문구를 한 장에 담았어요. 사진은 원문에서 보세요.</p>
 <div class="seg" id="lvf"><button class="on" data-v="all">전체</button><button data-v="A">조합원 명시</button><button data-v="B">진행 단지</button><button data-v="C">기대 언급</button></div>
 <div id="lst"></div>
-<p class="note">당근부동산 매매 매물 1,157건(부천 3개 구, 인천 부평·계양·남동 일부, 시흥·구로·양천·광명 일부)의 설명문을 읽어 “조합원·현금청산·입주권·관리처분·재건축·가로주택” 문구를 찾았어요. 네이버부동산은 이 조사 환경에서 열 수 없었고, 직방·다방·호갱노노는 매물 설명문을 가져오지 못했어요.</p></div></section>
+<p class="note">당근부동산 매매 매물 1,157건(부천 3개 구, 인천 부평·계양·남동 일부, 시흥·구로·양천·광명 일부)의 설명문을 읽어 “조합원·현금청산·입주권·관리처분·재건축·가로주택” 문구를 찾았어요. 네이버부동산은 이 조사 환경에서 열 수 없었고, 직방·다방·호갱노노는 매물 설명문을 가져오지 못했어요. 단지마다 있는 네이버부동산·당근부동산 버튼을 누르면 대표님 휴대폰·PC에서 바로 최신 매물을 볼 수 있어요.</p></div></section>
 
 <section id="base"><div class="wrap"><h2>기준 단지: 삼익아파트 3동</h2><p class="lead">붙여 넣으신 정리 내용을 공식 보도·실거래로 하나씩 확인했어요.</p>
 <div class="tbl"><table class="t"><thead><tr><th class="l">항목</th><th class="l">내용</th><th>확인</th><th class="l">출처</th></tr></thead><tbody id="tfacts"></tbody></table>
@@ -104,7 +105,7 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <section id="proj" class="gray"><div class="wrap"><h2>반경 안 정비사업 단지</h2><p class="lead">가로주택 · 소규모재건축 · 재건축 단지를 단계별로 모았어요. 지금 <b id="pcnt"></b></p>
 <div class="frow"><label class="f">지역<select id="pr"><option value="all">전체</option><option value="부천 소사구">부천 소사구</option><option value="부천 원미구">부천 원미구</option><option value="부천 오정구">부천 오정구</option><option value="인천">인천</option></select></label>
 <label class="f">단계<select id="ps"><option value="0">전체</option><option value="2">조합설립 이후</option><option value="3">사업시행인가 이후</option><option value="4">관리처분인가 이후</option></select></label></div>
-<div class="tbl"><table class="t"><thead><tr><th class="l">단지·구역</th><th class="l">위치</th><th>유형</th><th>단계</th><th>최근 인가</th><th class="l">메모</th></tr></thead><tbody id="ptb"></tbody></table>
+<div class="tbl"><table class="t"><thead><tr><th class="l">단지·구역</th><th class="l">위치</th><th>유형</th><th>단계</th><th>최근 인가</th><th class="l">메모</th><th>바로 보기</th></tr></thead><tbody id="ptb"></tbody></table>
 <p class="note">출처: 당근부동산 재개발·재건축 현황(구청 고시 기반), 뉴타운닷컴 구역 정보, 한국주택경제·뉴스핌 보도. 2027-01-02 기준. 인가 날짜는 가장 최근 단계 기준이에요.</p></div></div></section>
 
 <section id="cmp"><div class="wrap"><h2>단지 스펙 비교</h2><p class="lead">새로 지어질 아파트 기준이에요. 공개되지 않은 값은 비워 두지 않고 ‘미확인’으로 적었어요.</p>

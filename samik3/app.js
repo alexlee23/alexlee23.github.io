@@ -2,6 +2,9 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const won=m=>{m=Math.round(m);const s=m<0?'-':'';m=Math.abs(m);const e=Math.floor(m/10000),r=m%10000;return s+(e?e+'억'+(r?' '+r.toLocaleString()+'만':''):r.toLocaleString()+'만')+'원'};
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NV=q=>'https://m.land.naver.com/search/result/'+encodeURIComponent(q);
+const dgPath=a=>{const w=a.replace(/^부천 /,'').split(' ');let sd='경기도',sg,dg;if(a.startsWith('인천')){sd='인천광역시';sg=w[1];dg=w[2]}else if(a.startsWith('서울')){sd='서울특별시';sg=w[1];dg=w[2]}else{sg='부천시 '+w[0];dg=w[1]}return DG+'/map/'+[sd,sg].concat(dg?[dg]:[]).map(encodeURIComponent).join('/')};
+const go2=(q,a,cpx)=>`<span class="go2"><a class="nv" href="${NV(q)}" target="_blank" rel="noopener">네이버부동산</a><a class="dg" href="${cpx?DG+'/complexes/'+cpx:dgPath(a)}" target="_blank" rel="noopener">당근부동산</a></span>`;
 const STG=['후보지','구역지정·추진위','조합설립','사업시행인가','관리처분인가','착공·이주'];
 const LV={A:['조합원 입주권 명시','ok'],B:['정비사업 진행 단지','blue'],C:['재건축 기대 언급','warn']};
 
@@ -36,7 +39,7 @@ function renderListings(){
    <tr><th>정비사업</th><td colspan="3">${esc(x.proj)}</td></tr>
    <tr><th>매물 설명</th><td colspan="3" class="q">“${esc(x.quote)}”</td></tr>
    <tr><th>메모</th><td colspan="3">${esc(x.note)}</td></tr></table>
-   <a class="pbtn" href="${url}" target="_blank" rel="noopener">원문과 사진 보기</a></article>`}).join('')||'<p class="note">조건에 맞는 매물이 없어요.</p>';
+   <a class="pbtn" href="${url}" target="_blank" rel="noopener">원문과 사진 보기</a> ${go2((x.dong.split(' ').pop())+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)}</article>`}).join('')||'<p class="note">조건에 맞는 매물이 없어요.</p>';
 }
 $$('#lvf button').forEach(b=>b.onclick=()=>{$$('#lvf button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderListings()});
 
@@ -45,7 +48,7 @@ function renderProjects(){
   const rg=$('#pr').value,st=+$('#ps').value;
   const P=PROJECTS.filter(p=>(rg==='all'||p[1].startsWith(rg))&&p[3]>=st);
   $('#pcnt').textContent=P.length+'곳';
-  $('#ptb').innerHTML=P.map(p=>`<tr${p[6]?' class="me"':''}><td class="l"><b>${esc(p[0])}</b>${p[6]?' <span class="badge">기준 단지</span>':''}</td><td class="l">${esc(p[1])}</td><td>${esc(p[2])}</td><td><span class="stg s${p[3]}">${STG[p[3]]}</span></td><td>${esc(p[4]||'-')}</td><td class="l"><small>${esc(p[5]||'')}</small></td></tr>`).join('');
+  $('#ptb').innerHTML=P.map(p=>`<tr${p[6]?' class="me"':''}><td class="l"><b>${esc(p[0])}</b>${p[6]?' <span class="badge">기준 단지</span>':''}</td><td class="l">${esc(p[1])}</td><td>${esc(p[2])}</td><td><span class="stg s${p[3]}">${STG[p[3]]}</span></td><td>${esc(p[4]||'-')}</td><td class="l"><small>${esc(p[5]||'')}</small></td><td>${go2(p[1].split(' ').pop()+' '+p[0].replace(/\s*\(.*\)/,''),p[1],p[6]?'15045106':'')}</td></tr>`).join('');
 }
 ['#pr','#ps'].forEach(s=>$(s).addEventListener('change',renderProjects));
 
@@ -98,7 +101,7 @@ function renderApts(){
   $('#acnt').textContent=A.length+'곳';
   $('#alist').innerHTML=A.map(a=>`<div class="arow"><div class="ainfo"><b>${esc(a.n)}</b> <small>${esc(a.a)}</small>${a.remodel?' <span class="badge warn">리모델링 후보</span>':''}${a.re?' <span class="badge">'+esc(a.re)+'</span>':''}
    <div class="meta2">전용 ${a.ex}㎡ · ${won(a.p)} (${esc(a.k)}) · 방 ${a.rooms===3?'3개 확인':'미확인'} · ${a.yr?a.yr+'년':'연식 미확인'} · 삼익 3동에서 약 ${a.d}km${a.mf?' · 관리비 '+esc(a.mf):''}</div>
-   <small class="src">출처: ${esc(a.src)}${a.link?' · <a href="'+DG+a.link+'" target="_blank" rel="noopener">매물 보기</a>':''}</small></div>
+   <div style="margin-top:6px">${go2(a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''),a.a)}</div><small class="src">출처: ${esc(a.src)}${a.link?' · <a href="'+DG+a.link+'" target="_blank" rel="noopener">매물 보기</a>':''}</small></div>
    <div class="fit"><div class="fbar"><i style="width:${a.f}%;background:${a.f>=75?'var(--green)':a.f>=50?'var(--blue)':'#b45309'}"></i></div><b>${a.f}%</b></div></div>`).join('');
 }
 $('#agoBtn').onclick=()=>{renderApts();$('#alist').scrollIntoView({behavior:'smooth',block:'start'})};
