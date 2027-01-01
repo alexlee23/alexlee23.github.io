@@ -119,6 +119,7 @@ function loadS(){let s={};try{s=JSON.parse(localStorage.getItem('samik3v2')||'{}
 function renderScen(){
   const v=vals();localStorage.setItem('samik3v2',JSON.stringify(v));
   const cash=v.sa+v.sb-v.sfee-v.stax-v.sdebt;const acq=p=>p*0.011+100; // 6억 이하 1주택 1.1% + 등기·법무 약 100만 가정
+  renderSoha(cash);
   const S=[
    {t:'A. 입주권 사서 직접 입주',tag:'조합 이주 전까지 거주',need:v.buyR+acq(v.buyR),later:v.contrib,mon:'관리비만 (노후 단지)',
     pro:['전세금이 묶이지 않아 현금이 가장 많이 남아요','이주가 시작되면 조합 이주비 대출을 쓸 수 있어요(조합 확인)'],
@@ -191,4 +192,17 @@ $$('.secx').forEach(b=>b.onclick=()=>{b.closest('section').hidden=true;window.sc
  const now=m('2027-01');let g='<div class="gx">'+[2024,2025,2026,2027,2028,2029,2030,2031].map(y=>`<span style="left:${(y*12-T0)/W*100}%">${y}</span>`).join('')+`<i class="now" style="left:${(now-T0)/W*100}%"><b>지금</b></i></div>`;
  g+=R.map(r=>{const l=(m(r[2])-T0)/W*100,w=(m(r[3])-m(r[2]))/W*100;return `<div class="gr"><div class="gn"><b>${r[0]}</b><small>${r[1]}</small></div><div class="gt"><i class="now" style="left:${(now-T0)/W*100}%"></i><div class="gb${r[4]?' est':''}" style="left:${l}%;width:${w}%"><span>착공 ${r[2]}</span><span>${r[0]==='송내1-1구역'?'계약 끝':'준공'} ${r[3]}</span></div></div><div class="gm"><small>${r[5]}</small></div></div>`}).join('');
  $('#gantt').innerHTML=g;})();
+const SOHA=[
+ ['LH 분양 단지 59㎡ 매매','buy',70850,0,'광명소하휴먼시아5단지(2009년, LH) 전용 59.9㎡ 최근 1년 21건 평균','59㎡는 방 3개가 많지만 매물에서 꼭 확인'],
+ ['LH 분양 단지 84㎡ 매매','buy',85000,0,'같은 5단지 33평형 2026년 21건 중앙값(최근 신고가 10억 3,000만원)','방 3개'],
+ ['LH 분양 단지 59㎡ 전세','jeonse',44594,0,'5단지 59.9㎡ 전세 최근 1년 평균',''],
+ ['LH 분양 단지 84㎡ 전세','jeonse',55000,0,'5단지 33평형 전세 2026년 22건 중앙값',''],
+ ['LH 국민임대 59형','rent',6463,38.9,'광명소하휴먼시아4·6단지 2025-09 예비입주자 공고. 월 임대료 38만 8,580원','무주택·소득·자산 기준이 있어요(아래 참고)'],
+ ['신축빌라 방 3개 매매','buy',50000,0,'소하동 신축빌라 분양 광고 약 5억원. 실거래는 확인 못 함','광고값이라 실제로는 더 낮을 수 있어요'],
+ ['빌라 방 3개 전세','jeonse',19000,0,'소하동 방 3개 빌라 매물 글의 “전세 1억 8천~2억” 주장. 미확인','신축은 더 비쌀 수 있어요']];
+function acqT(p){let r=p<=60000?0.011:p<=90000?((p/10000)*2/3-3)/100+0.002:0.033;return Math.round(p*r)+100}
+function renderSoha(cash){const el=$('#soha');if(!el)return;
+ el.innerHTML=SOHA.map(s=>{const fee=s[1]==='buy'?Math.round(s[2]*0.004)+acqT(s[2]):s[1]==='jeonse'?Math.round(s[2]*0.003):0;const need=s[2]+fee,left=cash-need;
+  return `<tr><td class="l"><b>${s[0]}</b><br><small>${s[5]}</small></td><td>${won(s[2])}${s[3]?'<br><small>월 '+s[3]+'만원</small>':''}</td><td>${fee?won(fee):'-'}</td><td><b>${won(need)}</b></td><td><b class="${left<0?'neg':'pos'}">${left<0?'모자람 '+won(-left):'남음 '+won(left)}</b></td><td class="l"><small>${s[4]}</small></td></tr>`}).join('');
+ $('#sohacash').textContent=won(cash);}
 })();
