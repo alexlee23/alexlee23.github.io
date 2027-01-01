@@ -8,6 +8,14 @@ const go2=(q,a,cpx)=>`<span class="go2"><a class="nv" href="${NV(q)}" target="_b
 const STG=['후보지','구역지정·추진위','조합설립','사업시행인가','관리처분인가','착공·이주'];
 const LV={A:['조합원 입주권 명시','ok'],B:['정비사업 진행 단지','blue'],C:['재건축 기대 언급','warn']};
 
+
+/* ---------- 폰 비교표처럼 옆으로 넘겨 보는 비교표 ---------- */
+function cmpTable(el,items,rows,title){
+  if(!items.length){el.innerHTML='<p class="note">비교할 매물을 하나 이상 고르세요.</p>';return}
+  el.innerHTML=`<div class="cmph"><b>${title}</b> <small>${items.length}개 비교 · 옆으로 밀어서 보세요</small></div><div class="cmpw"><table class="cmpt"><thead><tr><th class="rl">항목</th>${items.map(it=>'<th>'+esc(it._t)+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr><th class="rl">'+r[0]+'</th>'+items.map(it=>'<td>'+r[1](it)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
+}
+const py=ex=>ex?(ex/3.3058).toFixed(1)+'평':'-';
+const pyNum=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
 /* ---------- 분석 버튼 ---------- */
 $('#go').addEventListener('click',()=>{
   const b=$('#go'),pg=$('#prog'),bar=$('#pbar i'),tx=$('#ptxt');b.disabled=true;pg.hidden=false;
@@ -30,9 +38,9 @@ function renderSummary(){
 /* ---------- 매물 (법원경매정보 물건 카드 구성) ---------- */
 function renderListings(){
   const f=$('#lvf .on').dataset.v;
-  const L=LISTINGS.filter(x=>f==='all'||x.lv===f);
+  const so=$('#lsort').value;const L=LISTINGS.filter(x=>f==='all'||x.lv===f).map(x=>Object.assign({_k:'L'+LISTINGS.indexOf(x),_t:x.apt},x)).sort((a,b)=>so==='p'?a.price-b.price:so==='a'?pyNum(b.py)-pyNum(a.py):a.lv.localeCompare(b.lv));window.__LS=L;
   $('#lst').innerHTML=L.map(x=>{const[lb,tn]=LV[x.lv];const url=x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx;
-   return `<article class="acard"><div class="ahead"><span>당근부동산 ${x.id?'매물번호 '+x.id:'삼익 단지 페이지'}</span><span class="badge ${tn}">${lb}</span></div>
+   return `<article class="acard"><div class="ahead"><label class="pick"><input type="checkbox" data-k="${x._k}" ${window.__off&&__off[x._k]?'':'checked'}> 비교</label><span>당근부동산 ${x.id?'매물번호 '+x.id:'삼익 단지 페이지'}</span><span class="badge ${tn}">${lb}</span></div>
    <table class="atbl"><tr><th>소재지</th><td>${esc(x.dong)}</td><th>물건 종류</th><td>${esc(x.type)}</td></tr>
    <tr><th>단지</th><td>${esc(x.apt)}</td><th>면적</th><td>${esc(x.py)}</td></tr>
    <tr><th>매매가</th><td class="pr">${won(x.price)}</td><th>확인일</th><td>${BASE_DATE}</td></tr>
@@ -40,7 +48,14 @@ function renderListings(){
    <tr><th>매물 설명</th><td colspan="3" class="q">“${esc(x.quote)}”</td></tr>
    <tr><th>메모</th><td colspan="3">${esc(x.note)}</td></tr></table>
    <a class="pbtn" href="${url}" target="_blank" rel="noopener">원문과 사진 보기</a> ${go2((x.dong.split(' ').pop())+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)}</article>`}).join('')||'<p class="note">조건에 맞는 매물이 없어요.</p>';
+  $$('#lst .pick input').forEach(c=>c.onchange=()=>{window.__off=window.__off||{};__off[c.dataset.k]=!c.checked;lcmp()});lcmp();
 }
+function lcmp(){const off=window.__off||{};cmpTable($('#lcmp'),(window.__LS||[]).filter(x=>!off[x._k]),[
+ ['구분',x=>'<span class="badge '+LV[x.lv][1]+'">'+LV[x.lv][0]+'</span>'],['매매가',x=>'<b class="neg">'+won(x.price)+'</b>'],['면적',x=>esc(x.py)],['물건 종류',x=>esc(x.type)],['소재지',x=>esc(x.dong)],
+ ['정비사업',x=>'<small>'+esc(x.proj)+'</small>'],['설명 핵심',x=>'<small>'+esc(x.quote)+'</small>'],['확인일',()=>BASE_DATE],
+ ['바로 보기',x=>'<a class="pbtn sm" href="'+(x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx)+'" target="_blank" rel="noopener">원문·사진</a><br>'+go2(x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)]],'매물 비교표')}
+$('#lsort').addEventListener('change',renderListings);
+
 $$('#lvf button').forEach(b=>b.onclick=()=>{$$('#lvf button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderListings()});
 
 /* ---------- 정비사업 단지 목록 ---------- */
@@ -97,13 +112,21 @@ function fit(a,bud){
 }
 function renderApts(){
   const bud=(+$('#bud').value||0)*10000,min=+$('#minex').value;
-  const A=APTS.filter(a=>a.ex>=min||a.rooms===3).map(a=>Object.assign({f:fit(a,bud)},a)).sort((x,y)=>y.f-x.f);
+  const so=$('#asort').value;const A=APTS.filter(a=>a.ex>=min||a.rooms===3).map(a=>Object.assign({f:fit(a,bud),_k:a.n+a.a,_t:a.n},a)).sort((x,y)=>so==='p'?x.p-y.p:so==='a'?y.ex-x.ex:y.f-x.f);window.__AS=A;
   $('#acnt').textContent=A.length+'곳';
-  $('#alist').innerHTML=A.map(a=>`<div class="arow"><div class="ainfo"><b>${esc(a.n)}</b> <small>${esc(a.a)}</small>${a.remodel?' <span class="badge warn">리모델링 후보</span>':''}${a.re?' <span class="badge">'+esc(a.re)+'</span>':''}
+  $('#alist').innerHTML=A.map(a=>`<div class="arow"><div class="ainfo"><label class="pick"><input type="checkbox" data-k="${esc(a._k)}" ${window.__aoff&&__aoff[a._k]?'':'checked'}> 비교</label> <b>${esc(a.n)}</b> <small>${esc(a.a)}</small>${a.remodel?' <span class="badge warn">리모델링 후보</span>':''}${a.re?' <span class="badge">'+esc(a.re)+'</span>':''}
    <div class="meta2">전용 ${a.ex}㎡ · ${won(a.p)} (${esc(a.k)}) · 방 ${a.rooms===3?'3개 확인':'미확인'} · ${a.yr?a.yr+'년':'연식 미확인'} · 삼익 3동에서 약 ${a.d}km${a.mf?' · 관리비 '+esc(a.mf):''}</div>
    <div style="margin-top:6px">${go2(a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''),a.a)}</div><small class="src">출처: ${esc(a.src)}${a.link?' · <a href="'+DG+a.link+'" target="_blank" rel="noopener">매물 보기</a>':''}</small></div>
    <div class="fit"><div class="fbar"><i style="width:${a.f}%;background:${a.f>=75?'var(--green)':a.f>=50?'var(--blue)':'#b45309'}"></i></div><b>${a.f}%</b></div></div>`).join('');
+  $$('#alist .pick input').forEach(c=>c.onchange=()=>{window.__aoff=window.__aoff||{};__aoff[c.dataset.k]=!c.checked;acmp()});acmp();
 }
+function acmp(){const off=window.__aoff||{};cmpTable($('#acmp'),(window.__AS||[]).filter(a=>!off[a._k]),[
+ ['적합도',a=>'<b style="color:'+(a.f>=75?'var(--green)':a.f>=50?'var(--blue)':'#b45309')+'">'+a.f+'%</b>'],['가격',a=>'<b class="neg">'+won(a.p)+'</b>'],['가격 기준',a=>'<small>'+esc(a.k)+'</small>'],
+ ['전용면적',a=>a.ex+'㎡ ('+py(a.ex)+')'],['방 수',a=>a.rooms===3?'3개 확인':'미확인'],['연식',a=>a.yr?a.yr+'년':'미확인'],['위치',a=>esc(a.a)],['삼익 3동까지',a=>'약 '+a.d+'km'],
+ ['관리비',a=>esc(a.mf||'미확인')],['주차',a=>esc(a.pk||'미확인')],['정비사업',a=>a.re?'<small>'+esc(a.re)+'</small>':'-'],['리모델링 후보',a=>a.remodel?'예':'-'],['출처',a=>'<small>'+esc(a.src)+'</small>'],
+ ['바로 보기',a=>(a.link?'<a class="pbtn sm" href="'+DG+a.link+'" target="_blank" rel="noopener">매물</a><br>':'')+go2(a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''),a.a)]],'아파트 비교표')}
+$('#asort').addEventListener('change',renderApts);
+
 $('#agoBtn').onclick=()=>{renderApts();$('#alist').scrollIntoView({behavior:'smooth',block:'start'})};
 ['#bud','#minex'].forEach(s=>$(s).addEventListener('change',renderApts));
 

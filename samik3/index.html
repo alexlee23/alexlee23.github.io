@@ -67,6 +67,12 @@ input[type=number]{width:120px}label.f{display:flex;flex-direction:column;gap:4p
 .checks li:before{content:counter(c);position:absolute;left:20px;top:17px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .warnbox{background:#fff3e0;color:#7a4b00;border-radius:16px;padding:14px 18px;margin-top:18px;font-size:15px}
 .go2{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle}.go2 a{font-size:12px;font-weight:700;text-decoration:none;border-radius:999px;padding:6px 10px;white-space:nowrap}.go2 .nv{background:#03c75a;color:#fff}.go2 .dg{background:#ff6f0f;color:#fff}
+.pick{font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center;cursor:pointer}.pick input{width:18px;height:18px}
+.cmph{margin-top:32px;font-size:20px}.cmph small{font-size:13px;color:var(--mute);font-weight:500}
+.cmpw{overflow-x:auto;margin-top:12px;background:#fff;border-radius:20px;border:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.cmpt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}.cmpt th,.cmpt td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:center;min-width:170px;vertical-align:top}
+.cmpt thead th{background:#f7f8fb;font-weight:800}.cmpt .rl{position:sticky;left:0;z-index:2;background:#fafafa;min-width:96px;text-align:left;color:var(--sub);font-size:13px;box-shadow:1px 0 0 var(--line)}
+.pbtn.sm{font-size:12px;padding:7px 12px;margin-bottom:6px}
 footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer p+p{margin-top:6px}footer a{color:var(--blue)}
 @media(max-width:860px){.hero .wrap{flex-direction:column;align-items:flex-start}.hero h1{font-size:30px}.bld{display:none}.conds{grid-template-columns:1fr 1fr}.grid2,.pc{grid-template-columns:1fr}.nav ul{display:none}.inputs{grid-template-columns:1fr 1fr}.arow{flex-direction:column;align-items:stretch}}
 </style>
@@ -93,7 +99,8 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 
 <section id="lis" class="gray"><div class="wrap"><h2>매물 목록</h2><p class="lead">법원경매정보 물건 카드처럼 소재지 · 가격 · 사업 단계 · 확인 문구를 한 장에 담았어요. 사진은 원문에서 보세요.</p>
 <div class="seg" id="lvf"><button class="on" data-v="all">전체</button><button data-v="A">조합원 명시</button><button data-v="B">진행 단지</button><button data-v="C">기대 언급</button></div>
-<div id="lst"></div>
+<div class="frow"><label class="f">정렬<select id="lsort"><option value="lv">조합원 명시 먼저</option><option value="p">금액 낮은 순</option><option value="a">면적 큰 순</option></select></label></div>
+<div id="lst"></div><div id="lcmp"></div>
 <p class="note">당근부동산 매매 매물 1,157건(부천 3개 구, 인천 부평·계양·남동 일부, 시흥·구로·양천·광명 일부)의 설명문을 읽어 “조합원·현금청산·입주권·관리처분·재건축·가로주택” 문구를 찾았어요. 네이버부동산은 이 조사 환경에서 열 수 없었고, 직방·다방·호갱노노는 매물 설명문을 가져오지 못했어요. 단지마다 있는 네이버부동산·당근부동산 버튼을 누르면 대표님 휴대폰·PC에서 바로 최신 매물을 볼 수 있어요.</p></div></section>
 
 <section id="base"><div class="wrap"><h2>기준 단지: 삼익아파트 3동</h2><p class="lead">붙여 넣으신 정리 내용을 공식 보도·실거래로 하나씩 확인했어요.</p>
@@ -155,8 +162,9 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <section id="apt"><div class="wrap"><h2>방 3개 아파트 조회</h2><p class="lead">재건축이 아니어도 괜찮은 나홀로 아파트까지, 예산 안에서 갈 수 있는 곳을 적합도 순으로 보여 드려요. 지금 <b id="acnt"></b></p>
 <div class="frow"><label class="f">예산(억원)<input type="number" id="bud" value="3.5" step="0.1"></label>
 <label class="f">최소 전용면적<select id="minex"><option value="59">59㎡ 이상 (보통 방 3개)</option><option value="75">75㎡ 이상</option><option value="84">84㎡ 이상</option><option value="0">전체</option></select></label>
+<label class="f">정렬<select id="asort"><option value="f">적합도 높은 순</option><option value="p">금액 낮은 순</option><option value="a">면적 큰 순</option></select></label>
 <button class="go" id="agoBtn" type="button">갈 수 있는 아파트 조회</button></div>
-<div id="alist"></div>
+<div id="alist"></div><div id="acmp"></div>
 <p class="note">적합도 = 예산 안 여부 45% + 면적·방 수 25% + 삼익 3동과 거리 15% + 연식 15%. 가격은 국토부 실거래 최근 1년 중위값(뉴타운닷컴 인용)이거나 매물 호가예요. 전용 59㎡ 이상도 방 수는 매물에서 꼭 확인하세요.</p></div></section>
 
 <section id="ck" class="gray"><div class="wrap"><h2>조합 사무실에 물어볼 것</h2><p class="lead">계약 전에 서면으로 받아 두면 좋은 질문이에요.</p>
@@ -175,5 +183,5 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <p>개인이 정리한 참고용 노트예요. 투자·세무·법률 조언이 아니며, 실제 계약 전에는 조합·구청·세무사에 꼭 확인하세요.</p>
 <p>자료: <a href="https://www.arunews.com/news/articleView.html?idxno=30355" target="_blank" rel="noopener">한국주택경제(삼익 3동 인가)</a> · <a href="https://newspim.com/news/view/20210627000076" target="_blank" rel="noopener">뉴스핌(삼익 1동)</a> · <a href="https://ir.newspim.com/news/view/20210124000008" target="_blank" rel="noopener">뉴스핌(삼익 2동)</a> · <a href="https://work.00data.kr/projects/R26BK01773149" target="_blank" rel="noopener">삼익 5동 입찰공고</a> · <a href="https://realty.daangn.com/developments" target="_blank" rel="noopener">당근부동산 정비사업 현황</a> · <a href="https://www.xn--vg1b179apkh.xn--mk1bu44c/zones/190" target="_blank" rel="noopener">뉴타운닷컴</a> · <a href="https://dapt.kr/apt/BmA627.html" target="_blank" rel="noopener">dapt.kr(두리하이츠)</a> · <a href="https://www.ajd.co.kr/contents/basic-tip/detail/%ED%98%84%EC%9E%A5_%EC%97%85%EC%B2%B4%EA%B0%80_%EC%95%8C%EB%A0%A4%EB%93%9C%EB%A6%AC%EB%8A%94_%EC%95%84%ED%8C%8C%ED%8A%B8_%EB%A6%AC%EB%AA%A8%EB%8D%B8%EB%A7%81_%EB%B9%84%EC%9A%A9_%ED%8F%89%EB%8B%B9_%EA%B0%80%EA%B2%A9!-50541" target="_blank" rel="noopener">리모델링 비용 안내</a></p>
 <p>기준일 2027년 1월 2일. 매물은 이미 팔렸거나 가격이 바뀌었을 수 있어요.</p></div></footer>
-<script src="data.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>
