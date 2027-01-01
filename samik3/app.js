@@ -6,6 +6,12 @@ const NV=q=>'https://m.land.naver.com/search/result/'+encodeURIComponent(q);
 const dgPath=a=>{const w=a.replace(/^부천 /,'').split(' ');let sd='경기도',sg,dg;if(a.startsWith('인천')){sd='인천광역시';sg=w[1];dg=w[2]}else if(a.startsWith('서울')){sd='서울특별시';sg=w[1];dg=w[2]}else{sg='부천시 '+w[0];dg=w[1]}return DG+'/map/'+[sd,sg].concat(dg?[dg]:[]).map(encodeURIComponent).join('/')};
 const go2=(q,a,cpx)=>`<span class="go2"><a class="nv" href="${NV(q)}" target="_blank" rel="noopener">네이버부동산</a><a class="dg" href="${cpx?DG+'/complexes/'+cpx:dgPath(a)}" target="_blank" rel="noopener">당근부동산</a></span>`;
 const STG=['후보지','구역지정·추진위','조합설립','사업시행인가','관리처분인가','착공·이주'];
+const PI=n=>PINFO[n]||null;
+const stepOf=p=>{const i=PI(p[0]);return i&&i.st!=null?i.st:[0,1,2,4,5,6][p[3]]};
+const pct=s=>Math.round(s/8*100);
+function pbar(s){if(s==null)return '미확인';const v=pct(s);return `<div class="pgb" title="${STEPS.join(' → ')}"><i style="width:${Math.max(v,4)}%"></i></div><small class="pgt"><b>${v}%</b> · ${s}/8 ${STEPS[s]}</small>`}
+function genR(i){if(!i||!i.gen||!i.org)return '미확인';const t=i.org+i.gen;return `조합원 ${i.org} : 일반 ${i.gen}<br><small>일반분양 ${Math.round(i.gen/t*100)}%</small>`}
+const V=(i,f)=>i&&i[f]?esc(i[f]):'미확인';
 const LV={A:['조합원 입주권 명시','ok'],B:['정비사업 진행 단지','blue'],C:['재건축 기대 언급','warn']};
 
 
@@ -44,14 +50,14 @@ const SEL={L:new Set(),A:new Set(),F:new Set()},VIS={L:[],A:[],F:[]};
 const fc=f=>f>=75?'var(--green)':f>=50?'var(--blue)':'#b45309';
 function N(k){
   if(k[0]==='L'){const x=LISTINGS[+k.slice(1)];if(!x)return null;const url=x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx;
-    return {k,t:x.apt,kind:'매물',tag:'<span class="badge '+LV[x.lv][1]+'">'+LV[x.lv][0]+'</span>',price:x.price,ex:pyNum(x.py)*3.3058,area:esc(x.py),loc:esc(x.dong),rooms:/방3/.test(x.quote)?'3개 확인':'미확인',yr:'미확인',proj:esc(x.proj),note:'“'+esc(x.quote)+'”',fit:'-',mf:'미확인',pk:'미확인',
+    return {k,t:x.apt,kind:'매물',tag:'<span class="badge '+LV[x.lv][1]+'">'+LV[x.lv][0]+'</span>',price:x.price,ex:pyNum(x.py)*3.3058,area:esc(x.py),loc:esc(x.dong),rooms:/방3/.test(x.quote)?'3개 확인':'미확인',yr:'미확인',proj:esc(x.proj),note:'“'+esc(x.quote)+'”',fit:'-',mf:'미확인',pk:'미확인',pi:PI(LPK[x.id]||LPK[x.cpx]),
       links:'<a class="pbtn sm" href="'+url+'" target="_blank" rel="noopener">원문·사진</a><br>'+go2(x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)}}
   const a=APTS[+k.slice(1)];if(!a)return null;const f=fit(a,(+$('#bud').value||0)*10000);
   return {k,t:a.n,kind:'아파트',tag:a.remodel?'<span class="badge warn">리모델링 후보</span>':(a.re?'<span class="badge">정비사업</span>':''),price:a.p,ex:a.ex,area:a.ex+'㎡ ('+py(a.ex)+')',loc:esc(a.a)+'<br><small>삼익 3동까지 약 '+a.d+'km</small>',rooms:a.rooms===3?'3개 확인':'미확인',yr:a.yr?a.yr+'년':'미확인',proj:a.re?esc(a.re):'-',note:esc(a.k)+' · '+esc(a.src),
-    fit:'<b style="color:'+fc(f)+'">'+f+'%</b>',mf:esc(a.mf||'미확인'),pk:esc(a.pk||'미확인'),
+    fit:'<b style="color:'+fc(f)+'">'+f+'%</b>',mf:esc(a.mf||'미확인'),pk:esc(a.pk||'미확인'),pi:null,
     links:(a.link?'<a class="pbtn sm" href="'+DG+a.link+'" target="_blank" rel="noopener">매물</a><br>':'')+go2(a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''),a.a)}
 }
-const ROWS=[['구분',n=>n.kind+(n.tag?'<br>'+n.tag:'')],['가격',n=>'<b class="neg">'+won(n.price)+'</b>'],['면적',n=>n.area],['방 수',n=>n.rooms],['연식',n=>n.yr],['위치',n=>n.loc],['적합도',n=>n.fit],['관리비',n=>n.mf],['주차',n=>n.pk],['정비사업',n=>'<small>'+n.proj+'</small>'],['설명·출처',n=>'<small>'+n.note+'</small>'],['바로 보기',n=>n.links]];
+const ROWS=[['구분',n=>n.kind+(n.tag?'<br>'+n.tag:'')],['가격',n=>'<b class="neg">'+won(n.price)+'</b>'],['면적',n=>n.area],['방 수',n=>n.rooms],['연식',n=>n.yr],['위치',n=>n.loc],['적합도',n=>n.fit],['관리비',n=>n.mf],['주차',n=>n.pk],['정비사업',n=>'<small>'+n.proj+'</small>'],['진행률',n=>n.pi?pbar(n.pi.st):'-'],['시공사',n=>n.pi?'<small>'+V(n.pi,'cons')+'</small>':'-'],['도급액',n=>n.pi?V(n.pi,'amt'):'-'],['분담금',n=>n.pi?'<small>'+V(n.pi,'contrib')+'</small>':'-'],['세대 구성',n=>n.pi?'<small>'+V(n.pi,'units')+'</small><br>'+genR(n.pi):'-'],['입주 예정',n=>n.pi?'<small>'+V(n.pi,'move')+'</small>':'-'],['설명·출처',n=>'<small>'+n.note+'</small>'],['바로 보기',n=>n.links]];
 function ctl(k,g){const on=getFav().includes(k);return `<span class="ctl"><label class="pick"><input type="checkbox" data-g="${g}" data-k="${k}" ${SEL[g].has(k)?'checked':''}> 선택</label><button type="button" class="fav${on?' on':''}" data-k="${k}">${on?'♥ 찜함':'♡ 찜'}</button></span>`}
 function cmpBar(g){return `<div class="cbar"><button type="button" class="go sm" data-cmp="${g}">선택한 매물 비교하기 (<span class="cn" data-g="${g}">${SEL[g].size}</span>)</button><button type="button" class="pbtn l" data-all="${g}">모두 선택</button><button type="button" class="pbtn l" data-none="${g}">선택 해제</button></div>`}
 function syncCtl(g){$$('.pick input[data-g="'+g+'"]').forEach(c=>c.checked=SEL[g].has(c.dataset.k));$$('.cn[data-g="'+g+'"]').forEach(x=>x.textContent=SEL[g].size)}
@@ -85,6 +91,7 @@ function renderListings(){
    <tr><th>단지</th><td>${esc(x.apt)}</td><th>면적</th><td>${esc(x.py)}</td></tr>
    <tr><th>매매가</th><td class="pr">${won(x.price)}</td><th>확인일</th><td>${BASE_DATE}</td></tr>
    <tr><th>정비사업</th><td colspan="3">${esc(x.proj)}</td></tr>
+   ${(()=>{const i=PI(LPK[x.id]||LPK[x.cpx]);return i?`<tr><th>진행률</th><td colspan="3">${pbar(i.st)}</td></tr><tr><th>시공사</th><td>${V(i,'cons')}</td><th>도급액</th><td>${V(i,'amt')}</td></tr><tr><th>분담금</th><td>${V(i,'contrib')}</td><th>세대 구성</th><td>${V(i,'units')}<br>${genR(i)}</td></tr><tr><th>입주 예정</th><td colspan="3">${V(i,'move')}</td></tr>`:''})()}
    <tr><th>매물 설명</th><td colspan="3" class="q">“${esc(x.quote)}”</td></tr>
    <tr><th>메모</th><td colspan="3">${esc(x.note)}</td></tr></table>
    <a class="pbtn" href="${url}" target="_blank" rel="noopener">원문과 사진 보기</a> ${go2(x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''),x.dong,x.cpx)}</article>`}).join('')||'<p class="note">조건에 맞는 매물이 없어요.</p>';
@@ -99,7 +106,7 @@ function renderProjects(){
   const rg=$('#pr').value,st=+$('#ps').value;
   const P=PROJECTS.filter(p=>(rg==='all'||p[1].startsWith(rg))&&p[3]>=st);
   $('#pcnt').textContent=P.length+'곳';
-  $('#ptb').innerHTML=P.map(p=>`<tr${p[6]?' class="me"':''}><td class="l"><b>${esc(p[0])}</b>${p[6]?' <span class="badge">기준 단지</span>':''}</td><td class="l">${esc(p[1])}</td><td>${esc(p[2])}</td><td><span class="stg s${p[3]}">${STG[p[3]]}</span></td><td>${esc(p[4]||'-')}</td><td class="l"><small>${esc(p[5]||'')}</small></td><td>${go2(p[1].split(' ').pop()+' '+p[0].replace(/\s*\(.*\)/,''),p[1],p[6]?'15045106':'')}</td></tr>`).join('');
+  $('#ptb').innerHTML=P.map(p=>{const i=PI(p[0]);return `<tr${p[6]?' class="me"':''}><td class="l"><b>${esc(p[0])}</b>${p[6]?' <span class="badge">기준 단지</span>':''}</td><td class="l">${esc(p[1])}</td><td>${esc(p[2])}</td><td class="l" style="min-width:150px">${pbar(stepOf(p))}</td><td class="l"><small>${V(i,'cons')}</small></td><td><small>${V(i,'amt')}</small></td><td class="l"><small>${V(i,'contrib')}</small></td><td class="l"><small>${V(i,'units')}</small>${i&&i.gen?'<br>'+genR(i):''}</td><td>${esc(p[4]||'-')}</td><td class="l"><small>${esc(p[5]||'')}${i&&i.move&&i.move!=='미확인'?'<br>입주: '+esc(i.move):''}${i&&i.price&&i.price!=='미확인'?'<br>일반분양가: '+esc(i.price):''}${i&&i.etc?'<br>'+esc(i.etc):''}</small></td><td>${go2(p[1].split(' ').pop()+' '+p[0].replace(/\s*\(.*\)/,''),p[1],p[6]?'15045106':'')}</td></tr>`}).join('');
 }
 ['#pr','#ps'].forEach(s=>$(s).addEventListener('change',renderProjects));
 
@@ -166,3 +173,10 @@ $('#tfacts').innerHTML=TARGET.facts.map(f=>`<tr><th class="l">${f[0]}</th><td cl
 $('#chk').innerHTML=CHECKS.map(c=>`<tr><td class="l">${esc(c[0])}</td><td class="l">${esc(c[1])}</td><td><span class="dot ${c[2]}"></span></td></tr>`).join('');
 loadS();renderFav();
 })();
+
+function renderSpec(){const C=['삼익아파트 3동','삼익아파트 1동','삼익아파트 2동','삼익아파트 5동','부천동성아파트','송내동 성우아파트','청천대진아파트'];
+ const I=C.map(PI);const R=[['진행률',i=>pbar(i.st)],['시공사',i=>V(i,'cons')],['도급액(공사비)',i=>V(i,'amt')],['조합원 분담금',i=>V(i,'contrib')],['세대 구성',i=>V(i,'units')],['조합원 : 일반분양',i=>genR(i)],['입주 예정',i=>V(i,'move')],['일반분양가',i=>V(i,'price')],['그 밖에 알아둘 점',i=>V(i,'etc')],['근거',i=>'<small>'+V(i,'src')+'</small>']];
+ $('#spech').innerHTML='<tr><th class="l">항목</th>'+C.map(c=>'<th>'+esc(c.replace('아파트',''))+'</th>').join('')+'</tr>';
+ $('#spec').innerHTML=R.map(r=>'<tr><td class="l">'+r[0]+'</td>'+I.map(i=>'<td class="l"><small>'+r[1](i)+'</small></td>').join('')+'</tr>').join('')+
+ '<tr><td class="l">시행</td><td colspan="7" class="l">각 정비사업조합 (조합 시행)</td></tr><tr><td class="l">마감재 업체</td><td colspan="7" class="l">공개 자료 없음 · 조합 총회 자료에서 확인</td></tr><tr><td class="l">예상 관리비 (전용 59㎡)</td><td colspan="7" class="l">월 약 16만~22만원 추정 · 경기도 소규모 신축 공용관리비 ㎡당 약 2,700~3,700원으로 잡은 일반 추정이라 단지마다 달라요</td></tr>';}
+renderSpec();

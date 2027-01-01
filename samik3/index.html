@@ -84,6 +84,7 @@ input[type=number]{width:120px}label.f{display:flex;flex-direction:column;gap:4p
 .toast.on{opacity:1;transform:translateX(-50%)}.center{text-align:center}
 footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer p+p{margin-top:6px}footer a{color:var(--blue)}
 @media(max-width:860px){.hero .wrap{flex-direction:column;align-items:flex-start}.hero h1{font-size:30px}.bld{display:none}.conds{grid-template-columns:1fr 1fr}.grid2,.pc{grid-template-columns:1fr}.nav ul{display:none}.inputs{grid-template-columns:1fr 1fr}.arow{flex-direction:column;align-items:stretch}}
+.pgb{height:8px;background:#eceef2;border-radius:6px;overflow:hidden;min-width:110px}.pgb i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:6px}.pgt{display:block;margin-top:3px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -121,22 +122,12 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <section id="proj" class="gray"><div class="wrap"><h2>반경 안 정비사업 단지</h2><p class="lead">가로주택 · 소규모재건축 · 재건축 단지를 단계별로 모았어요. 지금 <b id="pcnt"></b></p>
 <div class="frow"><label class="f">지역<select id="pr"><option value="all">전체</option><option value="부천 소사구">부천 소사구</option><option value="부천 원미구">부천 원미구</option><option value="부천 오정구">부천 오정구</option><option value="인천">인천</option></select></label>
 <label class="f">단계<select id="ps"><option value="0">전체</option><option value="2">조합설립 이후</option><option value="3">사업시행인가 이후</option><option value="4">관리처분인가 이후</option></select></label></div>
-<div class="tbl"><table class="t"><thead><tr><th class="l">단지·구역</th><th class="l">위치</th><th>유형</th><th>단계</th><th>최근 인가</th><th class="l">메모</th><th>바로 보기</th></tr></thead><tbody id="ptb"></tbody></table>
+<div class="tbl"><table class="t"><thead><tr><th class="l">단지·구역</th><th class="l">위치</th><th>유형</th><th class="l">진행률 (8단계)</th><th class="l">시공사</th><th>도급액</th><th class="l">분담금</th><th class="l">세대 구성</th><th>최근 인가</th><th class="l">메모·입주·분양가</th><th>바로 보기</th></tr></thead><tbody id="ptb"></tbody></table>
 <p class="note">출처: 당근부동산 재개발·재건축 현황(구청 고시 기반), 뉴타운닷컴 구역 정보, 한국주택경제·뉴스핌 보도. 2027-01-02 기준. 인가 날짜는 가장 최근 단계 기준이에요.</p></div></div></section>
 
 <section id="cmp"><div class="wrap"><h2>단지 스펙 비교</h2><p class="lead">새로 지어질 아파트 기준이에요. 공개되지 않은 값은 비워 두지 않고 ‘미확인’으로 적었어요.</p>
-<div class="tbl"><table class="t"><thead><tr><th class="l">항목</th><th>삼익 3동</th><th>삼익 1동</th><th>삼익 2동</th><th>삼익 5동</th><th>역곡 동성</th></tr></thead><tbody>
-<tr><td class="l">단계</td><td><span class="stg s4">관리처분 포함 인가</span></td><td><span class="stg s2">조합설립</span></td><td><span class="stg s2">조합설립</span></td><td><span class="stg s2">조합설립</span></td><td><span class="stg s3">사업시행인가</span></td></tr>
-<tr><td class="l">총 세대수</td><td><b>156</b></td><td>미확인</td><td>202</td><td>172</td><td>109(보도)</td></tr>
-<tr><td class="l">층수</td><td>지하2 ~ 지상18</td><td>지하3 ~ 지상17</td><td>지하3 ~ 지상17</td><td>지하2 ~ 지상19</td><td>미확인</td></tr>
-<tr><td class="l">주차장</td><td>지하 2개 층 (대수 미확인)</td><td>지하 3개 층 (대수 미확인)</td><td>지하 3개 층 (대수 미확인)</td><td>지하 2개 층 (대수 미확인)</td><td>미확인</td></tr>
-<tr><td class="l">조합원 / 일반분양</td><td>97 / 58</td><td>미확인</td><td>미확인</td><td>미확인</td><td>미확인</td></tr>
-<tr><td class="l">시공사</td><td>미확인 (동우개발로 소개된 글 있음)</td><td>호반건설 (2021 선정)</td><td>호반건설 (2021 선정)</td><td>선정 절차 중 (2026-11 입찰)</td><td>미확인</td></tr>
-<tr><td class="l">시행</td><td colspan="5">각 가로주택정비사업조합 (조합 시행)</td></tr>
-<tr><td class="l">마감재 업체</td><td colspan="5">공개 자료 없음 · 조합 총회 자료에서 확인</td></tr>
-<tr><td class="l">예상 관리비 (전용 59㎡)</td><td colspan="5">월 약 16만~22만원 추정 · 경기도 소규모 신축 공용관리비 ㎡당 약 2,700~3,700원으로 잡은 일반 추정이라 단지마다 달라요</td></tr>
-</tbody></table>
-<p class="note">출처: 한국주택경제 2022-12-01(삼익 3동), 뉴스핌 2021-01·2021-06(삼익 1·2동 호반건설), 공공일감 입찰공고 2026-10(삼익 5동), 카더라 2026-11(역곡 동성). 5동 시공사 선정 결과는 확인 못 했어요.</p></div></div></section>
+<div class="tbl"><table class="t"><thead id="spech"></thead><tbody id="spec"></tbody></table>
+<p class="note">진행률은 정비사업을 8단계(정비구역 지정 → 조합설립 → 시공사 선정 → 사업시행인가 → 관리처분인가 → 이주·철거·착공 → 일반분양 → 준공·입주)로 나눠, 지금 단계까지 온 비율이에요. 가로주택은 순서가 조금 달라요. 숫자는 보도·공시·고시로 확인한 값만 넣었고, 나머지는 미확인이에요. 조합원 분담금은 공식 발표 값을 찾지 못했어요.</p></div></div></section>
 
 <section id="sc" class="gray"><div class="wrap"><h2>매도 후 입주 시나리오</h2><p class="lead">숫자를 바꾸면 바로 다시 계산해요. 입력값은 이 브라우저에만 저장돼요.</p>
 <div class="inputs">
@@ -196,5 +187,5 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <p>개인이 정리한 참고용 노트예요. 투자·세무·법률 조언이 아니며, 실제 계약 전에는 조합·구청·세무사에 꼭 확인하세요.</p>
 <p>자료: <a href="https://www.arunews.com/news/articleView.html?idxno=30355" target="_blank" rel="noopener">한국주택경제(삼익 3동 인가)</a> · <a href="https://newspim.com/news/view/20210627000076" target="_blank" rel="noopener">뉴스핌(삼익 1동)</a> · <a href="https://ir.newspim.com/news/view/20210124000008" target="_blank" rel="noopener">뉴스핌(삼익 2동)</a> · <a href="https://work.00data.kr/projects/R26BK01773149" target="_blank" rel="noopener">삼익 5동 입찰공고</a> · <a href="https://realty.daangn.com/developments" target="_blank" rel="noopener">당근부동산 정비사업 현황</a> · <a href="https://www.xn--vg1b179apkh.xn--mk1bu44c/zones/190" target="_blank" rel="noopener">뉴타운닷컴</a> · <a href="https://dapt.kr/apt/BmA627.html" target="_blank" rel="noopener">dapt.kr(두리하이츠)</a> · <a href="https://www.ajd.co.kr/contents/basic-tip/detail/%ED%98%84%EC%9E%A5_%EC%97%85%EC%B2%B4%EA%B0%80_%EC%95%8C%EB%A0%A4%EB%93%9C%EB%A6%AC%EB%8A%94_%EC%95%84%ED%8C%8C%ED%8A%B8_%EB%A6%AC%EB%AA%A8%EB%8D%B8%EB%A7%81_%EB%B9%84%EC%9A%A9_%ED%8F%89%EB%8B%B9_%EA%B0%80%EA%B2%A9!-50541" target="_blank" rel="noopener">리모델링 비용 안내</a></p>
 <p>기준일 2027년 1월 2일. 매물은 이미 팔렸거나 가격이 바뀌었을 수 있어요.</p></div></footer>
-<script src="data.js?v=5"></script><script src="app.js?v=5"></script>
+<script src="data.js?v=6"></script><script src="app.js?v=6"></script>
 </body></html>
