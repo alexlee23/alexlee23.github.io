@@ -85,11 +85,19 @@ input[type=number]{width:120px}label.f{display:flex;flex-direction:column;gap:4p
 footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer p+p{margin-top:6px}footer a{color:var(--blue)}
 @media(max-width:860px){.hero .wrap{flex-direction:column;align-items:flex-start}.hero h1{font-size:30px}.bld{display:none}.conds{grid-template-columns:1fr 1fr}.grid2,.pc{grid-template-columns:1fr}.nav ul{display:none}.inputs{grid-template-columns:1fr 1fr}.arow{flex-direction:column;align-items:stretch}}
 .pgb{height:8px;background:#eceef2;border-radius:6px;overflow:hidden;min-width:110px}.pgb i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:6px}.pgt{display:block;margin-top:3px;white-space:nowrap}
+.hbtns{display:flex;gap:6px}.hst{background:#e8f0fe;color:#1a56db}.hrb{background:#e6f4ea;color:#137333}
+.pgb{position:relative}.pgb em{position:absolute;right:2px;top:-15px;font-size:10px;font-style:normal;color:#888}.pgb.done i{background:#10b981}.pgb{margin-top:14px}
+.sech{display:flex;justify-content:space-between;align-items:center;gap:12px}.secx{border:0;background:#eee;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.steps{padding-left:20px;line-height:1.6}.steps li{margin:10px 0}.pp{display:inline-block;background:#e6f4ea;color:#137333;font-size:12px;font-weight:800;border-radius:8px;padding:1px 8px;margin-left:4px}
+.h3{margin:28px 0 12px;font-size:18px}.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;margin:8px 0 12px}.tl>div{border-top:4px solid #10b981;padding:10px 8px 0;position:relative}.tl>div:before{content:"";position:absolute;top:-9px;left:0;width:14px;height:14px;border-radius:50%;background:#10b981}.tl small{display:block;color:#666}
+.gantt{overflow-x:auto}.gx{position:relative;height:22px;margin-left:190px;margin-right:0;min-width:520px}.gx span{position:absolute;font-size:11px;color:#888}.now{position:absolute;top:0;bottom:0;border-left:2px dashed #d6336c}.now b{position:absolute;top:-2px;left:3px;font-size:11px;color:#d6336c;white-space:nowrap}
+.gr{display:grid;grid-template-columns:180px minmax(520px,1fr);gap:10px;align-items:center;margin:10px 0}.gn small{display:block;color:#777}.gt{position:relative;height:34px;background:#f3f4f6;border-radius:8px}.gb{position:absolute;top:4px;bottom:4px;background:#10b981;color:#fff;border-radius:6px;font-size:11px;display:flex;justify-content:space-between;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden}.gb.est{background:repeating-linear-gradient(45deg,#93c5fd,#93c5fd 6px,#bfdbfe 6px,#bfdbfe 12px);color:#1e3a8a}.gm{grid-column:2;margin-top:-6px}
+@media(max-width:860px){.tl{grid-template-columns:1fr 1fr;row-gap:14px}.hbtns .hfav{padding:7px 10px}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="#">삼익 3동 <span>노트</span></a>
-<ul><li><a href="#finder">분석</a></li><li><a href="#lis">매물</a></li><li><a href="#proj">단지 목록</a></li><li><a href="#cmp">비교</a></li><li><a href="#sc">시나리오</a></li><li><a href="#apt">방 3개 조회</a></li><li><a href="#ck">체크리스트</a></li></ul><a class="hfav" id="hfav" href="#fav">찜 0/10</a></div></header>
+<ul><li><a href="#finder">분석</a></li><li><a href="#lis">매물</a></li><li><a href="#proj">단지 목록</a></li><li><a href="#cmp">비교</a></li><li><a href="#apt">방 3개 조회</a></li><li><a href="#ck">체크리스트</a></li></ul><div class="hbtns"><a class="hfav" id="hfav" href="#fav">찜 0/10</a><a class="hfav hst" id="hst" href="#sc">전략</a><a class="hfav hrb" id="hrb" href="#rb">재건축</a></div></div></header>
 
 <div class="hero"><div class="wrap"><div>
 <h1>어머니 모실 집,<br>송내 삼익 3동부터 따져보기</h1>
@@ -127,9 +135,32 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 
 <section id="cmp"><div class="wrap"><h2>단지 스펙 비교</h2><p class="lead">새로 지어질 아파트 기준이에요. 공개되지 않은 값은 비워 두지 않고 ‘미확인’으로 적었어요.</p>
 <div class="tbl"><table class="t"><thead id="spech"></thead><tbody id="spec"></tbody></table>
-<p class="note">진행률은 정비사업을 8단계(정비구역 지정 → 조합설립 → 시공사 선정 → 사업시행인가 → 관리처분인가 → 이주·철거·착공 → 일반분양 → 준공·입주)로 나눠, 지금 단계까지 온 비율이에요. 가로주택은 순서가 조금 달라요. 숫자는 보도·공시·고시로 확인한 값만 넣었고, 나머지는 미확인이에요. 조합원 분담금은 공식 발표 값을 찾지 못했어요.</p></div></div></section>
+<p class="note">진행률은 정비사업을 8단계(정비구역 지정 → 조합설립 → 시공사 선정 → 사업시행인가 → 관리처분인가 → 이주·철거·착공 → 일반분양 → 준공·입주)로 나눴고, 막대는 착공(6단계)을 100%로 잡았어요. 그 뒤 일반분양·준공은 “착공 이후”로 따로 표시해요. 가로주택은 순서가 조금 달라요. 숫자는 보도·공시·고시로 확인한 값만 넣었고, 나머지는 미확인이에요. 조합원 분담금은 공식 발표 값을 찾지 못했어요.</p></div></div></section>
 
-<section id="sc" class="gray"><div class="wrap"><h2>매도 후 입주 시나리오</h2><p class="lead">숫자를 바꾸면 바로 다시 계산해요. 입력값은 이 브라우저에만 저장돼요.</p>
+
+<section id="apt"><div class="wrap"><h2>방 3개 아파트 조회</h2><p class="lead">재건축이 아니어도 괜찮은 나홀로 아파트까지, 예산 안에서 갈 수 있는 곳을 적합도 순으로 보여 드려요. 지금 <b id="acnt"></b></p>
+<div class="frow"><label class="f">예산(억원)<input type="number" id="bud" value="3.5" step="0.1"></label>
+<label class="f">최소 전용면적<select id="minex"><option value="59">59㎡ 이상 (보통 방 3개)</option><option value="75">75㎡ 이상</option><option value="84">84㎡ 이상</option><option value="0">전체</option></select></label>
+<label class="f">정렬<select id="asort"><option value="f">적합도 높은 순</option><option value="p">금액 낮은 순</option><option value="a">면적 큰 순</option></select></label>
+<button class="go" id="agoBtn" type="button">갈 수 있는 아파트 조회</button></div>
+<div id="alist"></div><div id="abar"></div><div id="cmpA"></div>
+<p class="note">적합도 = 예산 안 여부 45% + 면적·방 수 25% + 삼익 3동과 거리 15% + 연식 15%. 가격은 국토부 실거래 최근 1년 중위값(뉴타운닷컴 인용)이거나 매물 호가예요. 전용 59㎡ 이상도 방 수는 매물에서 꼭 확인하세요.</p></div></section>
+
+<section id="ck" class="gray"><div class="wrap"><h2>조합 사무실에 물어볼 것</h2><p class="lead">계약 전에 서면으로 받아 두면 좋은 질문이에요.</p>
+<ol class="checks">
+<li>이 호수가 분양신청을 마친 조합원인지, 현금청산 대상이 아닌지 확인서로 받을 수 있나요?</li>
+<li>이 호수의 권리가액(감정평가액)과 신청 평형, 예상 분담금은 얼마인가요?</li>
+<li>최근 공사비 협상 상황과 분담금이 늘어날 가능성은 어느 정도인가요? 시공사는 어디로 확정됐나요?</li>
+<li>이주 시작·철거·착공 예정일은 언제이고, 이주비 대출 조건(한도·금리·다주택자 가능 여부)은 어떤가요?</li>
+<li>조합원 지위 양도에 제한이 있나요? 매수자가 승계할 때 필요한 서류는 무엇인가요?</li>
+<li>체납 관리비나 조합비, 압류·가처분 같은 권리 문제는 없나요?</li>
+<li>엘리베이터·주차 대수 계획과 어르신 편의시설(경사로 등)은 어떻게 되나요?</li>
+</ol></div></section>
+</div>
+
+<section id="fav"><div class="wrap"><h2>찜한 매물 <span id="fcnt">0</span>/10</h2><p class="lead">찜은 이 브라우저에만 저장돼요. 고른 매물을 “선택”하고 비교하기를 누르면 아래에 비교표가 나와요.</p>
+<div id="flist"></div><div id="cmpF"></div></div></section>
+<section id="sc" class="gray" hidden><div class="wrap"><div class="sech"><h2>전략 · 매도 후 입주 시나리오</h2><button class="secx" type="button">닫기</button></div><p class="lead">숫자를 바꾸면 바로 다시 계산해요. 입력값은 이 브라우저에만 저장돼요.</p>
 <div class="inputs">
 <h5>보유 주택 매도</h5>
 <label class="f">보유 주택 A 매도가(만원)<input type="number" id="sa" step="500"></label>
@@ -158,34 +189,29 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 · 가로주택정비사업의 입주자 지위는 2022년 1월 1일 이후 취득분부터 세법상 ‘조합원입주권’으로 봐서 주택 수에 들어가요.<br>
 · 중개보수는 거래가 1억~2억 미만 0.5%(한도 80만원), 2억~9억 미만 0.4%가 상한이에요.</div>
 <p class="note">리모델링 평당 200만~250만원은 인테리어 업체 안내글(2026-12 갱신) 기준이에요. 기본값 매도가는 보유 주택 A 2억원, B 1억 9,000만원이에요.</p></div></section>
-
-<section id="apt"><div class="wrap"><h2>방 3개 아파트 조회</h2><p class="lead">재건축이 아니어도 괜찮은 나홀로 아파트까지, 예산 안에서 갈 수 있는 곳을 적합도 순으로 보여 드려요. 지금 <b id="acnt"></b></p>
-<div class="frow"><label class="f">예산(억원)<input type="number" id="bud" value="3.5" step="0.1"></label>
-<label class="f">최소 전용면적<select id="minex"><option value="59">59㎡ 이상 (보통 방 3개)</option><option value="75">75㎡ 이상</option><option value="84">84㎡ 이상</option><option value="0">전체</option></select></label>
-<label class="f">정렬<select id="asort"><option value="f">적합도 높은 순</option><option value="p">금액 낮은 순</option><option value="a">면적 큰 순</option></select></label>
-<button class="go" id="agoBtn" type="button">갈 수 있는 아파트 조회</button></div>
-<div id="alist"></div><div id="abar"></div><div id="cmpA"></div>
-<p class="note">적합도 = 예산 안 여부 45% + 면적·방 수 25% + 삼익 3동과 거리 15% + 연식 15%. 가격은 국토부 실거래 최근 1년 중위값(뉴타운닷컴 인용)이거나 매물 호가예요. 전용 59㎡ 이상도 방 수는 매물에서 꼭 확인하세요.</p></div></section>
-
-<section id="ck" class="gray"><div class="wrap"><h2>조합 사무실에 물어볼 것</h2><p class="lead">계약 전에 서면으로 받아 두면 좋은 질문이에요.</p>
-<ol class="checks">
-<li>이 호수가 분양신청을 마친 조합원인지, 현금청산 대상이 아닌지 확인서로 받을 수 있나요?</li>
-<li>이 호수의 권리가액(감정평가액)과 신청 평형, 예상 분담금은 얼마인가요?</li>
-<li>최근 공사비 협상 상황과 분담금이 늘어날 가능성은 어느 정도인가요? 시공사는 어디로 확정됐나요?</li>
-<li>이주 시작·철거·착공 예정일은 언제이고, 이주비 대출 조건(한도·금리·다주택자 가능 여부)은 어떤가요?</li>
-<li>조합원 지위 양도에 제한이 있나요? 매수자가 승계할 때 필요한 서류는 무엇인가요?</li>
-<li>체납 관리비나 조합비, 압류·가처분 같은 권리 문제는 없나요?</li>
-<li>엘리베이터·주차 대수 계획과 어르신 편의시설(경사로 등)은 어떻게 되나요?</li>
-</ol></div></section>
-</div>
-
-<section id="fav"><div class="wrap"><h2>찜한 매물 <span id="fcnt">0</span>/10</h2><p class="lead">찜은 이 브라우저에만 저장돼요. 고른 매물을 “선택”하고 비교하기를 누르면 아래에 비교표가 나와요.</p>
-<div id="flist"></div><div id="cmpF"></div></div></section>
+<section id="rb" hidden><div class="wrap"><div class="sech"><h2>재건축, 어디까지 왔나</h2><button class="secx" type="button">닫기</button></div>
+<p class="lead">막대의 100%는 <b>착공</b>이에요. 착공까지 6단계를 거치고, 착공한 뒤 보통 2년 남짓 지나면 완공(준공·입주)돼요.</p>
+<ol class="steps">
+<li><b>후보지</b> <span class="pp">0%</span><br><small>시·구가 정비 대상 후보로 꼽은 단계예요. 아직 확정이 아니라 취소될 수도 있어요.</small></li>
+<li><b>정비구역 지정</b> <span class="pp">17%</span><br><small>시·구가 정비구역으로 확정해 고시해요. 가로주택·소규모재건축은 이 단계가 없거나 간단해요.</small></li>
+<li><b>조합설립</b> <span class="pp">33%</span><br><small>집주인들이 동의해 조합을 만들고 구청 인가를 받아요. 투기과열지구에서는 이때부터 조합원 지위를 넘기기 어려워져요(부천은 지금 비규제지역).</small></li>
+<li><b>시공사 선정</b> <span class="pp">50%</span><br><small>조합 총회에서 건설사를 뽑고 공사비(도급액)를 정해요. 나중에 공사비가 오르면 분담금이 늘 수 있어요.</small></li>
+<li><b>사업시행인가</b> <span class="pp">67%</span><br><small>설계, 세대수, 층수를 확정하는 허가예요. 여기서 새 아파트의 모양이 정해져요.</small></li>
+<li><b>관리처분인가</b> <span class="pp">83%</span><br><small>조합원마다 권리가액, 분담금, 받을 평형을 확정해요. 분양 신청을 안 한 사람은 이때 현금청산으로 빠져요. 가로주택은 사업시행인가와 함께 받기도 해요(삼익 3동이 그래요).</small></li>
+<li><b>이주·철거·착공</b> <span class="pp">100%</span><br><small>기존 주민이 이사하고, 건물을 허문 뒤 공사를 시작해요. 여기까지 오면 사업이 무산될 위험이 크게 줄어요.</small></li>
+</ol>
+<h3 class="h3">착공 뒤 타임라인</h3>
+<div class="tl"><div><b>착공</b><small>공사 시작</small></div><div><b>일반분양</b><small>보통 착공 무렵 ~ 1년 안</small></div><div><b>골조·마감</b><small>1년 ~ 2년 차</small></div><div><b>준공·입주</b><small>착공 후 약 2년 ~ 2년 반</small></div></div>
+<p class="note">공사 기간은 단지 크기에 따라 달라요. 아래 실제 사례로 보면 128세대 소규모재건축은 약 23개월, 12개 동 대단지는 약 31개월이었어요. 일정은 공사비 갈등, 이주 지연 등으로 자주 늦어져요. 예를 들어 역곡 동성은 2020년에 “2022-09 착공, 2024-10 준공” 계획이었지만 2027년 1월 지금도 사업시행인가 단계예요.</p>
+<h3 class="h3">단지별 착공 → 준공</h3>
+<div id="gantt" class="gantt"></div>
+<p class="note">진한 막대는 공시·공고로 확인한 기간, 빗금 막대는 추정이에요. 출처: 대우건설 전자공시(2026-07), 성우 입주자모집공고(2026-09-10) 인용 글, 부천시 정비사업 현황(2026-09-30), 아시아경제 2020-12-02(동성), 한국주택경제 2022-12-01(삼익 3동).</p>
+</div></section>
 <div id="toast" class="toast" role="status"></div>
 
 <footer><div class="wrap">
 <p>개인이 정리한 참고용 노트예요. 투자·세무·법률 조언이 아니며, 실제 계약 전에는 조합·구청·세무사에 꼭 확인하세요.</p>
 <p>자료: <a href="https://www.arunews.com/news/articleView.html?idxno=30355" target="_blank" rel="noopener">한국주택경제(삼익 3동 인가)</a> · <a href="https://newspim.com/news/view/20210627000076" target="_blank" rel="noopener">뉴스핌(삼익 1동)</a> · <a href="https://ir.newspim.com/news/view/20210124000008" target="_blank" rel="noopener">뉴스핌(삼익 2동)</a> · <a href="https://work.00data.kr/projects/R26BK01773149" target="_blank" rel="noopener">삼익 5동 입찰공고</a> · <a href="https://realty.daangn.com/developments" target="_blank" rel="noopener">당근부동산 정비사업 현황</a> · <a href="https://www.xn--vg1b179apkh.xn--mk1bu44c/zones/190" target="_blank" rel="noopener">뉴타운닷컴</a> · <a href="https://dapt.kr/apt/BmA627.html" target="_blank" rel="noopener">dapt.kr(두리하이츠)</a> · <a href="https://www.ajd.co.kr/contents/basic-tip/detail/%ED%98%84%EC%9E%A5_%EC%97%85%EC%B2%B4%EA%B0%80_%EC%95%8C%EB%A0%A4%EB%93%9C%EB%A6%AC%EB%8A%94_%EC%95%84%ED%8C%8C%ED%8A%B8_%EB%A6%AC%EB%AA%A8%EB%8D%B8%EB%A7%81_%EB%B9%84%EC%9A%A9_%ED%8F%89%EB%8B%B9_%EA%B0%80%EA%B2%A9!-50541" target="_blank" rel="noopener">리모델링 비용 안내</a></p>
 <p>기준일 2027년 1월 2일. 매물은 이미 팔렸거나 가격이 바뀌었을 수 있어요.</p></div></footer>
-<script src="data.js?v=7"></script><script src="app.js?v=7"></script>
+<script src="data.js?v=8"></script><script src="app.js?v=8"></script>
 </body></html>

@@ -8,8 +8,9 @@ const go2=(q,a,cpx)=>`<span class="go2"><a class="nv" href="${NV(q)}" target="_b
 const STG=['후보지','구역지정·추진위','조합설립','사업시행인가','관리처분인가','착공·이주'];
 const PI=n=>PINFO[n]||null;
 const stepOf=p=>{const i=PI(p[0]);return i&&i.st!=null?i.st:[0,1,2,4,5,6][p[3]]};
-const pct=s=>Math.round(s/8*100);
-function pbar(s){if(s==null)return '미확인';const v=pct(s);return `<div class="pgb" title="${STEPS.join(' → ')}"><i style="width:${Math.max(v,4)}%"></i></div><small class="pgt"><b>${v}%</b> · ${s}/8 ${STEPS[s]}</small>`}
+const pct=s=>Math.round(Math.min(s,6)/6*100);
+function pbar(s){if(s==null)return '미확인';const v=pct(s);const t=STEPS.slice(0,7).join(' → ');
+ return `<div class="pgb${s>=6?' done':''}" title="${t}"><i style="width:${Math.max(v,4)}%"></i><em>착공</em></div><small class="pgt">${s>=6?'<b>100%</b> 착공 이후 · '+STEPS[s]:'<b>'+v+'%</b> · 착공까지 '+s+'/6 '+STEPS[s]}</small>`}
 function genR(i){if(!i||!i.gen||!i.org)return '미확인';const t=i.org+i.gen;return `조합원 ${i.org} : 일반 ${i.gen}<br><small>일반분양 ${Math.round(i.gen/t*100)}%</small>`}
 const V=(i,f)=>i&&i[f]?esc(i[f]):'미확인';
 const LV={A:['조합원 입주권 명시','ok'],B:['정비사업 진행 단지','blue'],C:['재건축 기대 언급','warn']};
@@ -179,4 +180,15 @@ function renderSpec(){const C=['삼익아파트 3동','삼익아파트 1동','�
  $('#spec').innerHTML=R.map(r=>'<tr><td class="l">'+r[0]+'</td>'+I.map(i=>'<td class="l"><small>'+r[1](i)+'</small></td>').join('')+'</tr>').join('')+
  '<tr><td class="l">시행</td><td colspan="7" class="l">각 정비사업조합 (조합 시행)</td></tr><tr><td class="l">마감재 업체</td><td colspan="7" class="l">공개 자료 없음 · 조합 총회 자료에서 확인</td></tr><tr><td class="l">예상 관리비 (전용 59㎡)</td><td colspan="7" class="l">월 약 16만~22만원 추정 · 경기도 소규모 신축 공용관리비 ㎡당 약 2,700~3,700원으로 잡은 일반 추정이라 단지마다 달라요</td></tr>';}
 renderSpec();
+function openSec(id){const s=$(id);s.hidden=false;if(id==='#sc')renderScen();setTimeout(()=>s.scrollIntoView({behavior:'smooth'}),30)}
+$('#hst').onclick=e=>{e.preventDefault();openSec('#sc')};
+$('#hrb').onclick=e=>{e.preventDefault();openSec('#rb')};
+$$('.secx').forEach(b=>b.onclick=()=>{b.closest('section').hidden=true;window.scrollTo({top:0,behavior:'smooth'})});
+(function(){const T0=2024*12,T1=2032*12,W=T1-T0,m=s=>{const[y,mm]=s.split('-').map(Number);return y*12+mm-1};
+ const R=[['송내1-1구역','대단지 · 지하2~지상23층 12개 동','2024-02','2026-09',0,'공사 계약기간 약 31개월 (대우건설 전자공시, 변경 가능)'],
+  ['송내동 성우아파트','소규모재건축 128세대','2026-09','2028-08',0,'착공(부천시 정비사업 현황 2026-09) → 입주 예정 2028-08(입주자모집공고) 약 23개월'],
+  ['삼익아파트 3동','가로주택 156세대','2028-11','2030-11',1,'추정: 착공 기한(인가 후 72개월, 2028-11경) + 보통 2년. 실제 착공일은 미확인']];
+ const now=m('2027-01');let g='<div class="gx">'+[2024,2025,2026,2027,2028,2029,2030,2031].map(y=>`<span style="left:${(y*12-T0)/W*100}%">${y}</span>`).join('')+`<i class="now" style="left:${(now-T0)/W*100}%"><b>지금</b></i></div>`;
+ g+=R.map(r=>{const l=(m(r[2])-T0)/W*100,w=(m(r[3])-m(r[2]))/W*100;return `<div class="gr"><div class="gn"><b>${r[0]}</b><small>${r[1]}</small></div><div class="gt"><i class="now" style="left:${(now-T0)/W*100}%"></i><div class="gb${r[4]?' est':''}" style="left:${l}%;width:${w}%"><span>착공 ${r[2]}</span><span>준공 ${r[3]}</span></div></div><div class="gm"><small>${r[5]}</small></div></div>`}).join('');
+ $('#gantt').innerHTML=g;})();
 })();
