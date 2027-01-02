@@ -99,7 +99,7 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 .rke{font-size:18px;line-height:1.75;margin:12px 0 6px}.rkm{font-size:17px;margin:4px 0 10px}.rkx{font-size:15px;color:#555;margin:10px 0 0}
 .rkc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 18px}.rkc small{font-size:13px;color:#666}.rkc .pgb{margin-top:4px}
 @media(max-width:860px){.crit ul,.rkc{grid-template-columns:1fr 1fr}.rke{font-size:17px}}
-.rkb{margin-top:10px;border:1px solid var(--blue,#2563eb);background:#fff;color:var(--blue,#2563eb);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}.rk.open{outline:2px solid var(--blue,#2563eb)}.rkl{margin-top:10px;border-top:1px dashed #d6dbe4;padding-top:8px}.rl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f4}.rli b{display:block;font-size:16px}.rli small{color:#667085}.rls{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}.sb{display:inline-flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;color:#fff;line-height:1.2}.sb small{font-size:11px;font-weight:500;opacity:.9}.sb.dg{background:#ff6f0f}.sb.nv{background:#fff;color:#03a94e;border:1.5px solid #03c75a}.sb.lh{background:#0b6e4f}.rln small{margin-left:2px}
+.rkb{margin-top:10px;border:1px solid var(--blue,#2563eb);background:#fff;color:var(--blue,#2563eb);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}.rk.open{outline:2px solid var(--blue,#2563eb)}.rkl{margin-top:10px;border-top:1px dashed #d6dbe4;padding-top:8px}.rl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f4}.rli b{display:block;font-size:16px}.rli small{color:#667085}.rls{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}.sb{display:inline-flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;color:#fff;line-height:1.2}.sb small{font-size:11px;font-weight:500;opacity:.9}.sb.dg{background:#ff6f0f}.sb.nv{background:#fff;color:#03a94e;border:1.5px solid #03c75a}.sb.lh{background:#0b6e4f}.sb.hg{background:#6b4eff}.sb.zb{background:#1a73e8}.sb.db{background:#fff;color:#326cf9;border:1.5px solid #326cf9}.sb.pp{background:#fff;color:#444;border:1.5px solid #999}.rln small{margin-left:2px}
 .mombox{margin-top:10px}.mombox textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border:1px solid #d6dbe4;border-radius:14px;font-size:14px;line-height:1.6;background:#f8fafc;font-family:inherit}
 .rv{margin-top:12px;background:#f6f8fb;border-radius:14px;padding:12px 14px}.rv>b{font-size:15px}.rvg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.rvg ul{margin:4px 0 0;padding-left:18px;font-size:14px}@media(max-width:640px){.rvg{grid-template-columns:1fr}}
 </style>
@@ -115,8 +115,8 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <div class="bld" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 
 <section id="finder" class="gray"><div class="wrap">
-<h2>버튼 하나로 분석하기</h2><p class="lead">반경 안 정비사업 단지와 매물 설명을 훑어 조합원 문구가 있는 매물부터 보여 드려요.</p>
-<div class="center"><button class="go" id="go">분석 시작</button></div>
+<h2>모아 둔 매물 한 번에 보기</h2><p class="lead">버튼을 누르면 마지막으로 모은 자료를 보여 드려요. 실시간 검색은 아니에요.</p><p class="note center"><b>수집일: 2027년 1월 2일</b> · 새로 모으고 싶으시면 저에게 말씀해 주세요. 부천역 10km 안 매물을 당근부동산·호갱노노·직방에서 조금씩 다시 모아 올려 드려요.</p>
+<div class="center"><button class="go" id="go">저장된 자료 보기</button></div>
 <div class="prog" id="prog" hidden><div class="pbar" id="pbar"><i></i></div><span id="ptxt">0%</span></div><p id="pmsg"></p>
 </div></section>
 
@@ -128,7 +128,7 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <div class="seg" id="lvf"><button class="on" data-v="all">전체</button><button data-v="A">조합원 명시</button><button data-v="B">진행 단지</button><button data-v="C">기대 언급</button></div>
 <div class="frow"><label class="f">정렬<select id="lsort"><option value="lv">조합원 명시 먼저</option><option value="p">금액 낮은 순</option><option value="a">면적 큰 순</option></select></label></div>
 <div id="lst"></div><div id="lbar"></div><div id="cmpL"></div>
-<p class="note">당근부동산 매매 매물 1,157건(부천 3개 구, 인천 부평·계양·남동 일부, 시흥·구로·양천·광명 일부)의 설명문을 읽어 “조합원·현금청산·입주권·관리처분·재건축·가로주택” 문구를 찾았어요. 네이버부동산은 이 조사 환경에서 열 수 없었고, 직방·다방·호갱노노는 매물 설명문을 가져오지 못했어요. 단지마다 있는 네이버부동산·당근부동산 버튼을 누르면 대표님 휴대폰·PC에서 바로 최신 매물을 볼 수 있어요.</p></div></section>
+<p class="note">당근부동산 매매 매물 1,157건(부천 3개 구, 인천 부평·계양·남동 일부, 시흥·구로·양천·광명 일부)의 설명문을 읽어 “조합원·현금청산·입주권·관리처분·재건축·가로주택” 문구를 찾았어요. 네이버부동산은 여기서 열 수 없어 검색 바로가기로만 연결해요. 2027-01-02 시험 결과 호갱노노는 단지 매물 목록이 읽혀 삼익 매물을 넣었고, 직방은 단지 매물 페이지가 열려 다음 수집부터 함께 봐요. 다방은 지도가 뜨지 않아 목록을 못 읽었고, 피터팬은 접속 자체를 막아서 둘 다 바로가기만 달았어요. 단지마다 있는 네이버부동산·당근부동산 버튼을 누르면 대표님 휴대폰·PC에서 바로 최신 매물을 볼 수 있어요.</p></div></section>
 
 <section id="base"><div class="wrap"><h2>기준 단지: 삼익아파트 3동</h2><p class="lead">붙여 넣으신 정리 내용을 공식 보도·실거래로 하나씩 확인했어요.</p>
 <div class="tbl"><table class="t"><thead><tr><th class="l">항목</th><th class="l">내용</th><th>확인</th><th class="l">출처</th></tr></thead><tbody id="tfacts"></tbody></table>
@@ -247,5 +247,5 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <p>개인이 정리한 참고용 노트예요. 투자·세무·법률 조언이 아니며, 실제 계약 전에는 조합·구청·세무사에 꼭 확인하세요.</p>
 <p>자료: <a href="https://www.arunews.com/news/articleView.html?idxno=30355" target="_blank" rel="noopener">한국주택경제(삼익 3동 인가)</a> · <a href="https://newspim.com/news/view/20210627000076" target="_blank" rel="noopener">뉴스핌(삼익 1동)</a> · <a href="https://ir.newspim.com/news/view/20210124000008" target="_blank" rel="noopener">뉴스핌(삼익 2동)</a> · <a href="https://work.00data.kr/projects/R26BK01773149" target="_blank" rel="noopener">삼익 5동 입찰공고</a> · <a href="https://realty.daangn.com/developments" target="_blank" rel="noopener">당근부동산 정비사업 현황</a> · <a href="https://www.xn--vg1b179apkh.xn--mk1bu44c/zones/190" target="_blank" rel="noopener">뉴타운닷컴</a> · <a href="https://dapt.kr/apt/BmA627.html" target="_blank" rel="noopener">dapt.kr(두리하이츠)</a> · <a href="https://www.ajd.co.kr/contents/basic-tip/detail/%ED%98%84%EC%9E%A5_%EC%97%85%EC%B2%B4%EA%B0%80_%EC%95%8C%EB%A0%A4%EB%93%9C%EB%A6%AC%EB%8A%94_%EC%95%84%ED%8C%8C%ED%8A%B8_%EB%A6%AC%EB%AA%A8%EB%8D%B8%EB%A7%81_%EB%B9%84%EC%9A%A9_%ED%8F%89%EB%8B%B9_%EA%B0%80%EA%B2%A9!-50541" target="_blank" rel="noopener">리모델링 비용 안내</a></p>
 <p>기준일 2027년 1월 2일. 매물은 이미 팔렸거나 가격이 바뀌었을 수 있어요.</p></div></footer>
-<script src="data.js?v=19"></script><script src="app.js?v=19"></script>
+<script src="data.js?v=20"></script><script src="app.js?v=20"></script>
 </body></html>

@@ -26,9 +26,9 @@ const pyNum=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
 /* ---------- 분석 버튼 ---------- */
 $('#go').addEventListener('click',()=>{
   const b=$('#go'),pg=$('#prog'),bar=$('#pbar i'),tx=$('#ptxt');b.disabled=true;pg.hidden=false;
-  const steps=['정비사업 단지 '+PROJECTS.length+'곳 확인','매물 1,157건 설명 읽기','조합원 문구 찾기','시세·시나리오 계산'];let p=0;
+  const steps=['저장된 자료 불러오기 (2027-01-02 수집)','정비사업 단지 '+PROJECTS.length+'곳 정리','당근 매물 1,157건에서 찾아 둔 조합원 문구 매물 정리','시세·시나리오 계산'];let p=0;
   const t=setInterval(()=>{p+=4;bar.style.width=p+'%';tx.textContent=p+'%';$('#pmsg').textContent=steps[Math.min(3,Math.floor(p/26))];
-    if(p>=100){clearInterval(t);b.disabled=false;b.textContent='다시 분석하기';renderAll();$('#out').hidden=false;$('#out').scrollIntoView({behavior:'smooth'})}},45);
+    if(p>=100){clearInterval(t);b.disabled=false;b.textContent='저장된 자료 다시 보기';renderAll();$('#out').hidden=false;$('#out').scrollIntoView({behavior:'smooth'})}},45);
 });
 
 function renderAll(){renderSummary();renderListings();renderProjects();renderScen();renderApts()}
@@ -256,6 +256,10 @@ function renderRank(v,cash){const el=$('#rank');if(!el)return;const acq=p=>p*0.0
  $('#crit').innerHTML=CRIT.map(c=>`<li>${c[1]} <b>${c[2]}점</b></li>`).join('');}
 const GMAP=dong=>DG+'/map/'+['경기도','광명시',dong].map(encodeURIComponent).join('/');
 function sbadges(dg,dgKind,nvq){return `<div class="rls">${dg?`<a class="sb dg" href="${dg}" target="_blank" rel="noopener">당근부동산<small>${dgKind}</small></a>`:''}${nvq?`<a class="sb nv" href="${NV(nvq)}" target="_blank" rel="noopener">네이버부동산<small>검색</small></a>`:''}</div>`}
+const HG='https://hogangnono.com/apt/5xuff';
+const OTH=`<div class="rl"><div class="rli"><b>다른 사이트에서 더 찾기</b><small>지도에서 부천·광명으로 옮겨 보세요</small></div><div class="rls"><a class="sb hg" href="https://hogangnono.com" target="_blank" rel="noopener">호갱노노<small>지도</small></a><a class="sb zb" href="https://www.zigbang.com/home/apt/map" target="_blank" rel="noopener">직방<small>지도</small></a><a class="sb db" href="https://www.dabangapp.com/map/onetwo" target="_blank" rel="noopener">다방<small>지도</small></a><a class="sb pp" href="https://www.peterpanz.com" target="_blank" rel="noopener">피터팬<small>바로가기</small></a></div></div>`;
+const HGS=[['삼익 2동 1층 · 매매 2억 2,500','85B타입(62㎡) · 즉시입주 · 방2 화1 · 호갱노노 2027-01-02 확인',HG+'/0/0/item-catalog/6744344/0'],['삼익 5동 8층 · 매매 1억 7,000','55타입(51㎡) · 세입자 있음(2027년 2월 말 만기) · 호갱노노 2027-01-02 확인',HG+'/0/0/item-catalog/6744458/0'],['삼익 1동 6층 · 매매 1억 7,000','54타입(39㎡) · 세입자 있음 · 호갱노노 2027-01-02 확인',HG+'/0/0/item-catalog/6744015/0'],['삼익 2동 2층 · 매매 1억 6,000','54타입(39㎡) · 세입자 있음 · 호갱노노 2027-01-02 확인',HG+'/0/0/item-catalog/6744160/0'],['삼익 전체 매물 보기','3동(가로주택) 매물은 호갱노노 목록에 따로 없었어요 · 단지 전체 목록',HG+'/item-catalog']];
+function hgRow(name,sub,url){return `<div class="rl"><div class="rli"><b>${esc(name)}</b><small>${esc(sub)}</small></div><div class="rls"><a class="sb hg" href="${url}" target="_blank" rel="noopener">호갱노노<small>매물</small></a></div></div>`}
 function relRow(name,sub,dg,dgKind,nvq){return `<div class="rl"><div class="rli"><b>${esc(name)}</b><small>${sub}</small></div>${sbadges(dg,dgKind,nvq)}</div>`}
 function relL(i){const x=LISTINGS[i];if(!x)return '';const dg=x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx;return relRow(x.apt,won(x.price)+' · '+esc(x.py)+' · '+esc(x.dong),dg,x.id?'매물':'단지',x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''))}
 function relA(a){return relRow(a.n,won(a.p)+' · 전용 '+a.ex+'㎡ · '+esc(a.a)+(a.rooms===3?' · 방 3개 확인':''),a.link?DG+a.link:'','매물',a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''))}
@@ -273,7 +277,7 @@ function revHTML(k){const r=REV[REVK[k]];if(!r)return '<div class="rv"><b>살아
  return `<div class="rv"><b>살아본 후기 · ${esc(r.t)}</b><div class="rvg"><div><span class="okc">좋은 점</span><ul>${r.pro.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div><div><span class="neg">아쉬운 점</span><ul>${r.con.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></div><small class="src">출처: ${r.url?'<a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.src)+'</a>':esc(r.src)} · 여러 후기를 짧게 줄였어요</small></div>`}
 function relHTML(k,v){let h='';
  if(k==='dongsung')h=relL(0);
- else if(k==='samik')h=relL(7)+relL(8);
+ else if(k==='samik')h=relL(7)+relL(8)+HGS.map(x=>hgRow(x[0],x[1],x[2])).join('');
  else if(k==='apt3'){const bud=(+(($('#bud')||{}).value)||3.5)*10000;h=APTS.map(a=>Object.assign({f:fit(a,bud)},a)).filter(a=>!a.remodel).sort((x,y)=>y.f-x.f).slice(0,5).map(relA).join('')}
  else if(k==='remodel')h=APTS.filter(a=>a.remodel||(a.ex>=75&&a.p<=27000)).sort((x,y)=>(y.remodel?1:0)-(x.remodel?1:0)||x.p-y.p).map(relA).join('');
  else if(k==='soha_j')h=relArea('광명 소하동 빌라 전세','소하동','광명 소하동 빌라 전세');
@@ -282,7 +286,7 @@ function relHTML(k,v){let h='';
  else if(k==='cheolsan')h=relArea('철산동 철산역 근처 빌라','철산동','광명 철산동 빌라');
  else if(k==='lh_j')h=relRow('광명소하휴먼시아5단지','LH 분양 단지 · 전세 매물은 버튼으로 확인',GMAP('소하동'),'지도','광명소하휴먼시아5단지');
  else if(k==='lh_r')h=`<div class="rl"><div class="rli"><b>광명소하휴먼시아 4·6단지 국민임대</b><small>입주자 모집 공고는 LH 청약플러스에서 확인</small></div><div class="rls"><a class="sb lh" href="https://apply.lh.or.kr" target="_blank" rel="noopener">LH 청약플러스<small>공고</small></a></div></div>`;
- return (h||'<p class="note">관련 매물이 아직 없어요.</p>')+revHTML(k)+'<p class="note rln">‘당근부동산 매물’은 이 사이트에서 직접 확인한 매물 페이지예요. 네이버부동산은 여기서 매물을 직접 읽지 못해 <b>검색 바로가기</b>로 연결해요. 두 곳에 모두 올라온 것이 확인되면 두 배지가 함께 붙어요.</p>'}
+ return (h||'<p class="note">관련 매물이 아직 없어요.</p>')+OTH+revHTML(k)+'<p class="note rln">‘당근부동산 매물’·‘호갱노노 매물’은 제가 직접 확인한 매물 페이지예요. 네이버부동산은 여기서 매물을 직접 읽지 못해 <b>검색 바로가기</b>로 연결해요. 두 곳에 모두 올라온 것이 확인되면 두 배지가 함께 붙어요.</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rkb');if(!b)return;const l=$('#rkl'+b.dataset.rel);l.hidden=!l.hidden;b.textContent=l.hidden?'관련 매물·후기 보기 ▾':'관련 매물·후기 접기 ▴';b.closest('.rk').classList.toggle('open',!l.hidden)});
 
 function renderMomPrompt(R,cash){const el=$('#momp');if(!el)return;const T=R.slice(0,5);
