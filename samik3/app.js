@@ -271,7 +271,7 @@ function relHTML(k,v){let h='';
  else if(k==='cheolsan')h=relArea('철산동 철산역 근처 빌라','철산동','광명 철산동 빌라');
  else if(k==='lh_j')h=relRow('광명소하휴먼시아5단지','LH 분양 단지 · 전세 매물은 버튼으로 확인',GMAP('소하동'),'지도','광명소하휴먼시아5단지');
  else if(k==='lh_r')h=`<div class="rl"><div class="rli"><b>광명소하휴먼시아 4·6단지 국민임대</b><small>입주자 모집 공고는 LH 청약플러스에서 확인</small></div><div class="rls"><a class="sb lh" href="https://apply.lh.or.kr" target="_blank" rel="noopener">LH 청약플러스<small>공고</small></a></div></div>`;
- return (h||'<p class="note">관련 매물이 아직 없어요.</p>')+'<p class="note rln">당근부동산<small>매물</small>은 이 사이트에서 직접 확인한 매물 페이지예요. 네이버부동산은 여기서 매물을 직접 읽지 못해 <b>검색 바로가기</b>로 연결해요. 두 곳에 모두 올라온 것이 확인되면 두 배지가 함께 붙어요.</p>'}
+ return (h||'<p class="note">관련 매물이 아직 없어요.</p>')+'<p class="note rln">‘당근부동산 매물’은 이 사이트에서 직접 확인한 매물 페이지예요. 네이버부동산은 여기서 매물을 직접 읽지 못해 <b>검색 바로가기</b>로 연결해요. 두 곳에 모두 올라온 것이 확인되면 두 배지가 함께 붙어요.</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rkb');if(!b)return;const l=$('#rkl'+b.dataset.rel);l.hidden=!l.hidden;b.textContent=l.hidden?'관련 매물 보기 ▾':'관련 매물 접기 ▴';b.closest('.rk').classList.toggle('open',!l.hidden)});
 
 })();
