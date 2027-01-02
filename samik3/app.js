@@ -248,7 +248,7 @@ function renderRank(v,cash){const el=$('#rank');if(!el)return;const acq=p=>p*0.0
   easy:'LH가 싸게 빌려주는 아파트에 사는 방법이에요. 보증금이 작고 월세도 낮아요. 다만 집이 없고 소득·재산이 기준보다 적어야 해서, 집 판 돈을 그대로 갖고 있으면 못 들어갈 수 있어요. 차례를 기다려야 할 수도 있어요.',
   chk:'총재산 3억 3,700만원 이하 등 조건이 있어요(2025-09 공고). LH 청약플러스에서 공고를 확인하세요.'}];
  R.forEach(r=>{r.left=cash-r.need;r.s.cash=cashScore(r.left);r.score=Math.round(CRIT.reduce((t,c)=>t+r.s[c[0]]*c[2]/10,0))});
- R.sort((x,y)=>y.score-x.score);
+ R.sort((x,y)=>y.score-x.score); renderMomPrompt(R,cash);
  el.innerHTML=R.map((r,i)=>`<div class="rk"><div class="rkh"><span class="rkn">${i+1}위</span><b>${esc(r.t)}</b><span class="rks">${r.score}점</span></div>
   <p class="rke">${esc(r.easy)}</p><p class="rkm">집 판 돈 기준: <b class="${r.left<0?'neg':'pos'}">${r.left<0?won(-r.left)+' 모자라요':won(r.left)+' 남아요'}</b></p>
   <div class="rkc">${CRIT.map(c=>`<div><small>${c[1]}</small><div class="pgb"><i style="width:${r.s[c[0]]*10}%"></i></div></div>`).join('')}</div>
@@ -273,5 +273,33 @@ function relHTML(k,v){let h='';
  else if(k==='lh_r')h=`<div class="rl"><div class="rli"><b>광명소하휴먼시아 4·6단지 국민임대</b><small>입주자 모집 공고는 LH 청약플러스에서 확인</small></div><div class="rls"><a class="sb lh" href="https://apply.lh.or.kr" target="_blank" rel="noopener">LH 청약플러스<small>공고</small></a></div></div>`;
  return (h||'<p class="note">관련 매물이 아직 없어요.</p>')+'<p class="note rln">‘당근부동산 매물’은 이 사이트에서 직접 확인한 매물 페이지예요. 네이버부동산은 여기서 매물을 직접 읽지 못해 <b>검색 바로가기</b>로 연결해요. 두 곳에 모두 올라온 것이 확인되면 두 배지가 함께 붙어요.</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rkb');if(!b)return;const l=$('#rkl'+b.dataset.rel);l.hidden=!l.hidden;b.textContent=l.hidden?'관련 매물 보기 ▾':'관련 매물 접기 ▴';b.closest('.rk').classList.toggle('open',!l.hidden)});
+
+function renderMomPrompt(R,cash){const el=$('#momp');if(!el)return;const T=R.slice(0,5);
+ const lines=T.map((r,i)=>`${i+1}위. ${r.t} (100점 중 ${r.score}점)
+ - 쉬운 설명: ${r.easy}
+ - 필요한 돈: 약 ${won(r.need)}. 집 판 돈에서 ${r.left<0?won(-r.left)+'이 모자라요':won(r.left)+'이 남아요'}.
+ - 확인할 점: ${r.chk}`).join('\n\n');
+ el.value=`너는 연세 있는 어머니께 집 문제를 말로 보고하는 다정한 비서야. 아래 [자료]만 가지고 어머니께 소리 내어 보고해 줘.
+
+[말하는 방법]
+- 천천히, 짧은 문장으로, 한 번에 한 가지씩 말해 줘.
+- 어려운 말은 풀어서 말해 줘. 입주권은 "나중에 새 아파트를 받을 수 있는 권리", 분담금은 "새 아파트를 받을 때 더 내는 돈", 이주비 대출은 "공사 동안 이사할 돈을 빌려주는 것", 전세는 "큰 보증금을 맡기고 월세 없이 사는 것"이라고 말해 줘.
+- 숫자는 "2억 5천만 원"처럼 읽기 쉽게 말해 줘.
+- 먼저 지금 상황을 한 문장으로 말하고, 1위부터 5위까지 차례로 말한 뒤, 종합 의견으로 마무리해 줘. 전부 4분 안쪽으로.
+- 끝에 "어느 쪽이 마음에 드세요?" 한 가지만 여쭤봐 줘.
+- 어머니가 물으시면 [자료] 안에서만 답하고, 자료에 없는 건 "확인해서 다시 알려 드릴게요"라고 해 줘. 없는 사실을 지어내지 마.
+
+[자료]
+지금 상황: 지금 가진 집 두 채를 팔면, 중개수수료와 세금 등을 빼고 손에 쥐는 돈이 약 ${won(cash)}이에요. 이 돈으로 어머니가 사실 집을 고르려고 해요. 여러 방법을 재건축 진행, 조합원 권리, 남는 돈, 어머니 생활 편의, 새 집에 사는 시기, 나중에 돈이 더 들 위험으로 점수를 매겼어요.
+
+${lines}
+
+[종합 의견]
+점수로는 "${T[0].t}"가 ${T[0].score}점으로 가장 앞서고, "${T[1].t}"가 ${T[1].score}점으로 뒤를 이어요. 재건축 입주권은 나중에 새 아파트를 받을 수 있지만, 기다리는 시간과 더 내는 돈이 아직 확실하지 않아요. 바로 사는 집이나 전세는 마음 편히 바로 사실 수 있지만, 집값이 오르는 기대는 적어요. 어머니께서 "지금 바로 편하게 사는 것"과 "시간이 걸려도 새 아파트를 받는 것" 중 어느 쪽을 더 원하시는지에 따라 고르시면 돼요.
+
+[꼭 함께 말씀드릴 것]
+이 점수와 금액은 참고용이에요. 세금은 세무사, 계약은 법무사, 조합 내용은 조합 사무실에 꼭 확인한 뒤에 정해요.`;}
+document.addEventListener('click',e=>{if(!(e.target&&e.target.id==='mompcopy'))return;const t=$('#momp'),m=$('#mompmsg');const ok=()=>{m.textContent='복사했어요. AI 대화창에 붙여 넣으세요.'};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()})}else{t.select();document.execCommand('copy');ok()}});
 
 })();

@@ -100,6 +100,7 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 .rkc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 18px}.rkc small{font-size:13px;color:#666}.rkc .pgb{margin-top:4px}
 @media(max-width:860px){.crit ul,.rkc{grid-template-columns:1fr 1fr}.rke{font-size:17px}}
 .rkb{margin-top:10px;border:1px solid var(--blue,#2563eb);background:#fff;color:var(--blue,#2563eb);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}.rk.open{outline:2px solid var(--blue,#2563eb)}.rkl{margin-top:10px;border-top:1px dashed #d6dbe4;padding-top:8px}.rl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f4}.rli b{display:block;font-size:16px}.rli small{color:#667085}.rls{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}.sb{display:inline-flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;color:#fff;line-height:1.2}.sb small{font-size:11px;font-weight:500;opacity:.9}.sb.dg{background:#ff6f0f}.sb.nv{background:#fff;color:#03a94e;border:1.5px solid #03c75a}.sb.lh{background:#0b6e4f}.rln small{margin-left:2px}
+.mombox{margin-top:10px}.mombox textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border:1px solid #d6dbe4;border-radius:14px;font-size:14px;line-height:1.6;background:#f8fafc;font-family:inherit}
 </style>
 </head>
 <body>
@@ -215,7 +216,12 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 · 양도세: 1세대 1주택 비과세는 보통 2년 보유(비조정지역 취득분은 거주 요건 없음)와 12억 이하가 기준이에요. 차익이 작은 집을 먼저, 비과세 요건을 갖춘 집을 마지막에 파는 순서가 유리해요.<br>
 · 가로주택정비사업의 입주자 지위는 2022년 1월 1일 이후 취득분부터 세법상 ‘조합원입주권’으로 봐서 주택 수에 들어가요.<br>
 · 중개보수는 거래가 1억~2억 미만 0.5%(한도 80만원), 2억~9억 미만 0.4%가 상한이에요.</div>
-<p class="note">리모델링 평당 200만~250만원은 인테리어 업체 안내글(2026-12 갱신) 기준이에요. 기본값 매도가는 보유 주택 A 2억원, B 1억 9,000만원이에요.</p></div></section>
+<p class="note">리모델링 평당 200만~250만원은 인테리어 업체 안내글(2026-12 갱신) 기준이에요. 기본값 매도가는 보유 주택 A 2억원, B 1억 9,000만원이에요.</p>
+<h3 class="h3">어머니께 말로 보고하기 (AI에 붙여 넣는 글)</h3>
+<p class="lead">아래 글을 그대로 복사해 음성으로 말해 주는 AI(예: Claude 음성 대화)에 붙여 넣으면, 위 순위 1~5위를 어머니께 쉬운 말로 천천히 보고해 줘요. 위 매도가나 가격을 바꾸면 글 속 숫자도 같이 바뀌어요.</p>
+<div class="mombox"><button type="button" class="go sm" id="mompcopy">복사하기</button> <span id="mompmsg" class="note"></span>
+<textarea id="momp" readonly rows="16" aria-label="어머니 보고용 AI 프롬프트"></textarea></div>
+</div></section>
 <section id="rb" hidden><div class="wrap"><div class="sech"><h2>재건축, 어디까지 왔나</h2><button class="secx" type="button">닫기</button></div>
 <p class="lead">막대의 100%는 <b>착공</b>이에요. 착공까지 6단계를 거치고, 착공한 뒤 보통 2년 남짓 지나면 완공(준공·입주)돼요.</p>
 <ol class="steps">
@@ -240,5 +246,5 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 <p>개인이 정리한 참고용 노트예요. 투자·세무·법률 조언이 아니며, 실제 계약 전에는 조합·구청·세무사에 꼭 확인하세요.</p>
 <p>자료: <a href="https://www.arunews.com/news/articleView.html?idxno=30355" target="_blank" rel="noopener">한국주택경제(삼익 3동 인가)</a> · <a href="https://newspim.com/news/view/20210627000076" target="_blank" rel="noopener">뉴스핌(삼익 1동)</a> · <a href="https://ir.newspim.com/news/view/20210124000008" target="_blank" rel="noopener">뉴스핌(삼익 2동)</a> · <a href="https://work.00data.kr/projects/R26BK01773149" target="_blank" rel="noopener">삼익 5동 입찰공고</a> · <a href="https://realty.daangn.com/developments" target="_blank" rel="noopener">당근부동산 정비사업 현황</a> · <a href="https://www.xn--vg1b179apkh.xn--mk1bu44c/zones/190" target="_blank" rel="noopener">뉴타운닷컴</a> · <a href="https://dapt.kr/apt/BmA627.html" target="_blank" rel="noopener">dapt.kr(두리하이츠)</a> · <a href="https://www.ajd.co.kr/contents/basic-tip/detail/%ED%98%84%EC%9E%A5_%EC%97%85%EC%B2%B4%EA%B0%80_%EC%95%8C%EB%A0%A4%EB%93%9C%EB%A6%AC%EB%8A%94_%EC%95%84%ED%8C%8C%ED%8A%B8_%EB%A6%AC%EB%AA%A8%EB%8D%B8%EB%A7%81_%EB%B9%84%EC%9A%A9_%ED%8F%89%EB%8B%B9_%EA%B0%80%EA%B2%A9!-50541" target="_blank" rel="noopener">리모델링 비용 안내</a></p>
 <p>기준일 2027년 1월 2일. 매물은 이미 팔렸거나 가격이 바뀌었을 수 있어요.</p></div></footer>
-<script src="data.js?v=16"></script><script src="app.js?v=16"></script>
+<script src="data.js?v=17"></script><script src="app.js?v=17"></script>
 </body></html>
