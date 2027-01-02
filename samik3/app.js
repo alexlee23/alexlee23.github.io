@@ -252,7 +252,7 @@ function renderRank(v,cash){const el=$('#rank');if(!el)return;const acq=p=>p*0.0
  el.innerHTML=R.map((r,i)=>`<div class="rk"><div class="rkh"><span class="rkn">${i+1}위</span><b>${esc(r.t)}</b><span class="rks">${r.score}점</span></div>
   <p class="rke">${esc(r.easy)}</p><p class="rkm">집 판 돈 기준: <b class="${r.left<0?'neg':'pos'}">${r.left<0?won(-r.left)+' 모자라요':won(r.left)+' 남아요'}</b></p>
   <div class="rkc">${CRIT.map(c=>`<div><small>${c[1]}</small><div class="pgb"><i style="width:${r.s[c[0]]*10}%"></i></div></div>`).join('')}</div>
-  <p class="rkx">확인할 점: ${esc(r.chk)}</p><button type="button" class="rkb" data-rel="${i}">관련 매물 보기 ▾</button><div class="rkl" id="rkl${i}" hidden>${relHTML(r.rel,v)}</div></div>`).join('');
+  <p class="rkx">확인할 점: ${esc(r.chk)}</p><button type="button" class="rkb" data-rel="${i}">관련 매물·후기 보기 ▾</button><div class="rkl" id="rkl${i}" hidden>${relHTML(r.rel,v)}</div></div>`).join('');
  $('#crit').innerHTML=CRIT.map(c=>`<li>${c[1]} <b>${c[2]}점</b></li>`).join('');}
 const GMAP=dong=>DG+'/map/'+['경기도','광명시',dong].map(encodeURIComponent).join('/');
 function sbadges(dg,dgKind,nvq){return `<div class="rls">${dg?`<a class="sb dg" href="${dg}" target="_blank" rel="noopener">당근부동산<small>${dgKind}</small></a>`:''}${nvq?`<a class="sb nv" href="${NV(nvq)}" target="_blank" rel="noopener">네이버부동산<small>검색</small></a>`:''}</div>`}
@@ -260,6 +260,16 @@ function relRow(name,sub,dg,dgKind,nvq){return `<div class="rl"><div class="rli"
 function relL(i){const x=LISTINGS[i];if(!x)return '';const dg=x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx;return relRow(x.apt,won(x.price)+' · '+esc(x.py)+' · '+esc(x.dong),dg,x.id?'매물':'단지',x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''))}
 function relA(a){return relRow(a.n,won(a.p)+' · 전용 '+a.ex+'㎡ · '+esc(a.a)+(a.rooms===3?' · 방 3개 확인':''),a.link?DG+a.link:'','매물',a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''))}
 function relArea(name,dong,nvq){return relRow(name,'이 동네 매물은 아래 버튼으로 바로 열어 보세요',GMAP(dong),'지도',nvq)}
+
+const REV={
+ samik:{t:'송내동 삼익아파트 (1979년, 647세대)',pro:['부천역까지 단지 셔틀버스가 있고 중동역·부천역도 걸어갈 수 있어요','병원·약국·마트·주민센터·체육관이 가까워요','어르신이 많이 사셔서 조용하다는 평이 많아요','오래됐지만 녹물 걱정이 없고 관리가 잘된다는 평이 있어요'],con:['여름에 덥고 겨울에 추워서 창틀(샷시) 상태를 꼭 보라는 후기가 있어요','한파 때 베란다 배관이 얼 수 있어요','하수구 냄새, 엘리베이터가 멈춘 적이 있다는 후기가 있어요','밤에는 주차 자리가 부족해요'],src:'아파트위키 입주민 한줄평 정리(2026-11 기준)',url:'https://apt.wiki/wiki/%EC%82%BC%EC%9D%B5'},
+ lh5:{t:'광명소하휴먼시아5단지 (2009년, 731세대)',pro:['한내천 산책로가 바로 옆이라 걷기 좋아요','동 사이가 넓고 조용해요','이마트와 소하복지관(어르신 점심 제공)이 가까워요','버스 정류장이 많아요'],con:['금천구청역까지 걸어서 10~15분이에요','지하주차장이 동과 이어지지 않아 비·눈 오는 날 불편해요','일부 집은 결로와 층간소음 얘기가 있어요'],src:'자리톡 실거주 평점 4.3/5점(9건, 2026-12-19) · 아파트위키 정리',url:'https://apt.wiki/wiki/%ED%9C%B4%EB%A8%BC%EC%8B%9C%EC%95%845%EB%8B%A8%EC%A7%80'},
+ soha:{t:'광명 소하동 (동네 후기)',pro:['동네 평점 4.43/5점(134건), 광명시 5개 동 중 1위','공원 96점, 마트 93점, 치안 93점으로 높아요'],con:['대중교통 점수가 85점으로 가장 낮아요(지하철역이 멀어요)'],src:'자리톡 동네 후기(2026년 4분기)',url:''},
+ cheolsan:{t:'광명 철산동 (동네 후기)',pro:['동네 평점 4.25/5점(164건)','대중교통 93점, 치안 90점, 공원 90점으로 높아요'],con:['마트 76점, 병원 79점으로 상대적으로 낮아요'],src:'자리톡 동네 후기(2026년 4분기)',url:''},
+ gm:{t:'광명 광명동 (동네 후기)',pro:['동네 평점 4.17/5점(193건)'],con:['광명시 5개 동 중 평점이 가장 낮은 편이에요. 항목별 점수는 확인하지 못했어요'],src:'자리톡 동네 후기(2026년 4분기)',url:''}};
+const REVK={dongsung:null,samik:'samik',apt3:null,remodel:null,soha_j:'soha',seomyeon:'soha',gmsijang:'gm',cheolsan:'cheolsan',lh_j:'lh5',lh_r:'soha'};
+function revHTML(k){const r=REV[REVK[k]];if(!r)return '<div class="rv"><b>살아본 후기</b><p class="note">후기 없음 · 이 후보 단지의 거주 후기는 찾지 못했어요. 당근부동산은 지금 읽을 수 없어 빠졌어요.</p></div>';
+ return `<div class="rv"><b>살아본 후기 · ${esc(r.t)}</b><div class="rvg"><div><span class="okc">좋은 점</span><ul>${r.pro.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div><div><span class="neg">아쉬운 점</span><ul>${r.con.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></div><small class="src">출처: ${r.url?'<a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.src)+'</a>':esc(r.src)} · 여러 후기를 짧게 줄였어요</small></div>`}
 function relHTML(k,v){let h='';
  if(k==='dongsung')h=relL(0);
  else if(k==='samik')h=relL(7)+relL(8);
@@ -271,8 +281,8 @@ function relHTML(k,v){let h='';
  else if(k==='cheolsan')h=relArea('철산동 철산역 근처 빌라','철산동','광명 철산동 빌라');
  else if(k==='lh_j')h=relRow('광명소하휴먼시아5단지','LH 분양 단지 · 전세 매물은 버튼으로 확인',GMAP('소하동'),'지도','광명소하휴먼시아5단지');
  else if(k==='lh_r')h=`<div class="rl"><div class="rli"><b>광명소하휴먼시아 4·6단지 국민임대</b><small>입주자 모집 공고는 LH 청약플러스에서 확인</small></div><div class="rls"><a class="sb lh" href="https://apply.lh.or.kr" target="_blank" rel="noopener">LH 청약플러스<small>공고</small></a></div></div>`;
- return (h||'<p class="note">관련 매물이 아직 없어요.</p>')+'<p class="note rln">‘당근부동산 매물’은 이 사이트에서 직접 확인한 매물 페이지예요. 네이버부동산은 여기서 매물을 직접 읽지 못해 <b>검색 바로가기</b>로 연결해요. 두 곳에 모두 올라온 것이 확인되면 두 배지가 함께 붙어요.</p>'}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rkb');if(!b)return;const l=$('#rkl'+b.dataset.rel);l.hidden=!l.hidden;b.textContent=l.hidden?'관련 매물 보기 ▾':'관련 매물 접기 ▴';b.closest('.rk').classList.toggle('open',!l.hidden)});
+ return (h||'<p class="note">관련 매물이 아직 없어요.</p>')+revHTML(k)+'<p class="note rln">‘당근부동산 매물’은 이 사이트에서 직접 확인한 매물 페이지예요. 네이버부동산은 여기서 매물을 직접 읽지 못해 <b>검색 바로가기</b>로 연결해요. 두 곳에 모두 올라온 것이 확인되면 두 배지가 함께 붙어요.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rkb');if(!b)return;const l=$('#rkl'+b.dataset.rel);l.hidden=!l.hidden;b.textContent=l.hidden?'관련 매물·후기 보기 ▾':'관련 매물·후기 접기 ▴';b.closest('.rk').classList.toggle('open',!l.hidden)});
 
 function renderMomPrompt(R,cash){const el=$('#momp');if(!el)return;const T=R.slice(0,5);
  const lines=T.map((r,i)=>`${i+1}위. ${r.t} (100점 중 ${r.score}점)
