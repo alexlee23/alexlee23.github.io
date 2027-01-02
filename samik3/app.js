@@ -214,37 +214,37 @@ const CRIT=[['stage','재건축이 얼마나 진행됐나',20],['right','조합�
 function cashScore(l){return l>=10000?10:l>=5000?8:l>=0?6:l>=-5000?4:l>=-15000?2:0}
 function renderRank(v,cash){const el=$('#rank');if(!el)return;const acq=p=>p*0.011+100;
  const R=[
- {t:'역곡 동성아파트 조합원 입주권 사기',need:25000+acq(25000),s:{stage:7,right:9,mom:5,time:5,risk:4},
+ {t:'역곡 동성아파트 조합원 입주권 사기',rel:'dongsung',need:25000+acq(25000),s:{stage:7,right:9,mom:5,time:5,risk:4},
   easy:'역곡에 있는 오래된 동성아파트를 사서 나중에 새 아파트를 받는 방법이에요. 지금이 이사 나가는 기간이라, 1월 안에 사면 조합이 이사할 돈을 빌려줘요(이주비 대출). 새 아파트는 2029년쯤으로 알려져 있지만 확실하지 않아요. 새 집을 받을 때 돈이 얼마 더 드는지(분담금)는 아직 몰라요.',
   chk:'매물 글에 “조합원 입주권”과 “1월까지 이주기간”이 적혀 있어요. 살 사람이 이주비 대출을 그대로 받을 수 있는지, 현금청산이 아닌지 조합에 꼭 물어보세요.'},
- {t:'삼익 3동 입주권 사서, 세 주고 본인은 전세 살기',need:v.buyR+acq(v.buyR)-v.rentDep+v.jeonse,s:{stage:6,right:7,mom:6,time:3,risk:3},
+ {t:'삼익 3동 입주권 사서, 세 주고 본인은 전세 살기',rel:'samik',need:v.buyR+acq(v.buyR)-v.rentDep+v.jeonse,s:{stage:6,right:7,mom:6,time:3,risk:3},
   easy:'삼익 3동을 사서 다른 사람에게 월세를 주고, 어머니는 살기 편한 전셋집에서 지내는 방법이에요. 오래된 집에 살지 않아도 되고, 공사할 때 또 이사할 필요가 없어요. 대신 전세금만큼 돈이 묶이고, 새 아파트는 2030년 이후로 보여요.',
   chk:'세입자와 계약할 때 “재건축 이주하면 나간다”는 약속을 꼭 넣어야 해요.'},
- {t:'삼익 3동 입주권 사서 직접 살기',need:v.buyR+acq(v.buyR),s:{stage:6,right:7,mom:3,time:3,risk:3},
+ {t:'삼익 3동 입주권 사서 직접 살기',rel:'samik',need:v.buyR+acq(v.buyR),s:{stage:6,right:7,mom:3,time:3,risk:3},
   easy:'삼익 3동을 사서 어머니가 그대로 사시다가, 공사가 시작되면 잠깐 다른 곳으로 옮겼다가 새 아파트로 들어가는 방법이에요. 돈은 가장 많이 남지만, 48년 된 집에 사셔야 하고 이사를 두 번 해야 해요.',
   chk:'시공사와 분담금이 아직 확실하지 않아요. 조합에 서면으로 받아 두세요.'},
- {t:'방 3개 일반 아파트 사서 바로 살기',need:v.buyA+acq(v.buyA),s:{stage:5,right:2,mom:9,time:10,risk:9},
+ {t:'방 3개 일반 아파트 사서 바로 살기',rel:'apt3',need:v.buyA+acq(v.buyA),s:{stage:5,right:2,mom:9,time:10,risk:9},
   easy:'재건축을 기다리지 않고, 지금 살 만한 방 3개 아파트를 사서 바로 들어가는 방법이에요. 이사 한 번으로 끝나고 나중에 돈이 더 들 걱정이 없어요. 대신 새 아파트로 바뀌면서 값이 오르는 것은 기대하기 어려워요.',
   chk:'엘리베이터가 있는지, 병원·버스가 가까운지 꼭 확인하세요.'},
- {t:'넓은 구축 사서 고쳐서 살기 (두리하이츠 같은 집)',need:v.buyO+acq(v.buyO)+v.sup*v.ppy,s:{stage:5,right:2,mom:8,time:9,risk:7},
+ {t:'넓은 구축 사서 고쳐서 살기 (두리하이츠 같은 집)',rel:'remodel',need:v.buyO+acq(v.buyO)+v.sup*v.ppy,s:{stage:5,right:2,mom:8,time:9,risk:7},
   easy:'오래됐지만 넓은 집을 싸게 사서 욕실·주방·창을 새로 고친 뒤 들어가는 방법이에요. 새집처럼 깨끗하게 살 수 있어요. 공사하는 한두 달은 다른 곳에 머물러야 해요.',
   chk:'배관과 창틀 상태에 따라 공사비가 늘 수 있어요. 견적은 세 곳 이상 받아 보세요.'},
- {t:'광명 소하동 빌라 방 3개 전세',need:19057,s:{stage:5,right:2,mom:8,time:10,risk:6},
+ {t:'광명 소하동 빌라 방 3개 전세',rel:'soha_j',need:19057,s:{stage:5,right:2,mom:8,time:10,risk:6},
   easy:'광명 소하동에서 방 3개 빌라를 전세로 얻는 방법이에요. 돈이 많이 남고 바로 이사할 수 있어요. 집을 사는 것이 아니라서 값이 올라도 내 것이 되지 않아요.',
   chk:'전세 사기를 막으려면 전세보증보험에 들 수 있는 집인지 먼저 확인하세요. 전세 시세는 아직 확인이 더 필요해요.'},
- {t:'서면초 근처 빌라 사기 (소하동 기아 공장 쪽)',need:29000+acq(29000)+116,s:{stage:5,right:2,mom:6,time:10,risk:7},
+ {t:'서면초 근처 빌라 사기 (소하동 기아 공장 쪽)',rel:'seomyeon',need:29000+acq(29000)+116,s:{stage:5,right:2,mom:6,time:10,risk:7},
   easy:'광명 소하동 아래쪽, 기아 공장과 서면초등학교 근처의 빌라를 사는 방법이에요. 광명에서 빌라 값이 싼 편이라 돈이 남아요. 다만 큰 전통시장은 가깝지 않고, 오래된 빌라가 많아 엘리베이터가 없는 집이 많아요.',
   chk:'엘리베이터 유무, 버스 정류장·병원까지 거리를 직접 확인하세요. 서면초 일대만의 시세는 따로 확인하지 못했어요.'},
- {t:'광명시장 근처 빌라 사기 (광명동)',need:36000+acq(36000)+144,s:{stage:5,right:2,mom:9,time:10,risk:6},
+ {t:'광명시장 근처 빌라 사기 (광명동)',rel:'gmsijang',need:36000+acq(36000)+144,s:{stage:5,right:2,mom:9,time:10,risk:6},
   easy:'광명의 큰 전통시장인 광명시장 근처 빌라를 사는 방법이에요. 부천시장 근처처럼 장 보기 편하고, 7호선 광명사거리역이 가까워요. 소하동보다 비싸서 남는 돈이 적어요.',
   chk:'광명동에는 재개발 구역이 많아요. 사려는 집이 구역 안이면 나중에 이사해야 할 수 있으니 시청에서 꼭 확인하세요.'},
- {t:'철산역 근처 빌라 사기 (철산동)',need:35000+acq(35000)+140,s:{stage:5,right:2,mom:8,time:10,risk:6},
+ {t:'철산역 근처 빌라 사기 (철산동)',rel:'cheolsan',need:35000+acq(35000)+140,s:{stage:5,right:2,mom:8,time:10,risk:6},
   easy:'7호선 철산역 근처 빌라를 사는 방법이에요. 역과 시청 주변 상가가 가까워 다니기 편해요. 소하동보다 비싸서 남는 돈이 적고, 오래된 빌라가 많아 엘리베이터가 없는 집이 많아요.',
   chk:'철산동은 재건축·재개발이 많은 동네예요. 사려는 집이 정비구역 안인지 시청에서 확인하고, 엘리베이터 유무를 꼭 보세요.'},
- {t:'광명 소하동 LH 아파트 59㎡ 전세',need:44728,s:{stage:5,right:2,mom:9,time:10,risk:8},
+ {t:'광명 소하동 LH 아파트 59㎡ 전세',rel:'lh_j',need:44728,s:{stage:5,right:2,mom:9,time:10,risk:8},
   easy:'LH가 지은 소하동 아파트를 전세로 얻는 방법이에요. 엘리베이터와 관리사무소가 있는 큰 단지라 생활이 편해요. 다만 집 판 돈보다 약 6천만원이 더 필요해요.',
   chk:'모자란 돈은 전세대출로 채울 수 있는지 은행에 물어보세요.'},
- {t:'광명 소하동 LH 국민임대',need:6463,s:{stage:5,right:0,mom:8,time:3,risk:5},
+ {t:'광명 소하동 LH 국민임대',rel:'lh_r',need:6463,s:{stage:5,right:0,mom:8,time:3,risk:5},
   easy:'LH가 싸게 빌려주는 아파트에 사는 방법이에요. 보증금이 작고 월세도 낮아요. 다만 집이 없고 소득·재산이 기준보다 적어야 해서, 집 판 돈을 그대로 갖고 있으면 못 들어갈 수 있어요. 차례를 기다려야 할 수도 있어요.',
   chk:'총재산 3억 3,700만원 이하 등 조건이 있어요(2025-09 공고). LH 청약플러스에서 공고를 확인하세요.'}];
  R.forEach(r=>{r.left=cash-r.need;r.s.cash=cashScore(r.left);r.score=Math.round(CRIT.reduce((t,c)=>t+r.s[c[0]]*c[2]/10,0))});
@@ -252,6 +252,26 @@ function renderRank(v,cash){const el=$('#rank');if(!el)return;const acq=p=>p*0.0
  el.innerHTML=R.map((r,i)=>`<div class="rk"><div class="rkh"><span class="rkn">${i+1}위</span><b>${esc(r.t)}</b><span class="rks">${r.score}점</span></div>
   <p class="rke">${esc(r.easy)}</p><p class="rkm">집 판 돈 기준: <b class="${r.left<0?'neg':'pos'}">${r.left<0?won(-r.left)+' 모자라요':won(r.left)+' 남아요'}</b></p>
   <div class="rkc">${CRIT.map(c=>`<div><small>${c[1]}</small><div class="pgb"><i style="width:${r.s[c[0]]*10}%"></i></div></div>`).join('')}</div>
-  <p class="rkx">확인할 점: ${esc(r.chk)}</p></div>`).join('');
+  <p class="rkx">확인할 점: ${esc(r.chk)}</p><button type="button" class="rkb" data-rel="${i}">관련 매물 보기 ▾</button><div class="rkl" id="rkl${i}" hidden>${relHTML(r.rel,v)}</div></div>`).join('');
  $('#crit').innerHTML=CRIT.map(c=>`<li>${c[1]} <b>${c[2]}점</b></li>`).join('');}
+const GMAP=dong=>DG+'/map/'+['경기도','광명시',dong].map(encodeURIComponent).join('/');
+function sbadges(dg,dgKind,nvq){return `<div class="rls">${dg?`<a class="sb dg" href="${dg}" target="_blank" rel="noopener">당근부동산<small>${dgKind}</small></a>`:''}${nvq?`<a class="sb nv" href="${NV(nvq)}" target="_blank" rel="noopener">네이버부동산<small>검색</small></a>`:''}</div>`}
+function relRow(name,sub,dg,dgKind,nvq){return `<div class="rl"><div class="rli"><b>${esc(name)}</b><small>${sub}</small></div>${sbadges(dg,dgKind,nvq)}</div>`}
+function relL(i){const x=LISTINGS[i];if(!x)return '';const dg=x.id?DG+'/articles/'+x.id:DG+'/complexes/'+x.cpx;return relRow(x.apt,won(x.price)+' · '+esc(x.py)+' · '+esc(x.dong),dg,x.id?'매물':'단지',x.dong.split(' ').pop()+' '+x.apt.replace(/ \(.*\)/,''))}
+function relA(a){return relRow(a.n,won(a.p)+' · 전용 '+a.ex+'㎡ · '+esc(a.a)+(a.rooms===3?' · 방 3개 확인':''),a.link?DG+a.link:'','매물',a.a.split(' ').pop()+' '+a.n.replace(/\(.*\)/,''))}
+function relArea(name,dong,nvq){return relRow(name,'이 동네 매물은 아래 버튼으로 바로 열어 보세요',GMAP(dong),'지도',nvq)}
+function relHTML(k,v){let h='';
+ if(k==='dongsung')h=relL(0);
+ else if(k==='samik')h=relL(7)+relL(8);
+ else if(k==='apt3'){const bud=(+(($('#bud')||{}).value)||3.5)*10000;h=APTS.map(a=>Object.assign({f:fit(a,bud)},a)).filter(a=>!a.remodel).sort((x,y)=>y.f-x.f).slice(0,5).map(relA).join('')}
+ else if(k==='remodel')h=APTS.filter(a=>a.remodel||(a.ex>=75&&a.p<=27000)).sort((x,y)=>(y.remodel?1:0)-(x.remodel?1:0)||x.p-y.p).map(relA).join('');
+ else if(k==='soha_j')h=relArea('광명 소하동 빌라 전세','소하동','광명 소하동 빌라 전세');
+ else if(k==='seomyeon')h=relArea('소하동 서면초 근처 빌라','소하동','광명 소하동 서면초 빌라');
+ else if(k==='gmsijang')h=relArea('광명동 광명시장 근처 빌라','광명동','광명동 광명시장 빌라');
+ else if(k==='cheolsan')h=relArea('철산동 철산역 근처 빌라','철산동','광명 철산동 빌라');
+ else if(k==='lh_j')h=relRow('광명소하휴먼시아5단지','LH 분양 단지 · 전세 매물은 버튼으로 확인',GMAP('소하동'),'지도','광명소하휴먼시아5단지');
+ else if(k==='lh_r')h=`<div class="rl"><div class="rli"><b>광명소하휴먼시아 4·6단지 국민임대</b><small>입주자 모집 공고는 LH 청약플러스에서 확인</small></div><div class="rls"><a class="sb lh" href="https://apply.lh.or.kr" target="_blank" rel="noopener">LH 청약플러스<small>공고</small></a></div></div>`;
+ return (h||'<p class="note">관련 매물이 아직 없어요.</p>')+'<p class="note rln">당근부동산<small>매물</small>은 이 사이트에서 직접 확인한 매물 페이지예요. 네이버부동산은 여기서 매물을 직접 읽지 못해 <b>검색 바로가기</b>로 연결해요. 두 곳에 모두 올라온 것이 확인되면 두 배지가 함께 붙어요.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rkb');if(!b)return;const l=$('#rkl'+b.dataset.rel);l.hidden=!l.hidden;b.textContent=l.hidden?'관련 매물 보기 ▾':'관련 매물 접기 ▴';b.closest('.rk').classList.toggle('open',!l.hidden)});
+
 })();
