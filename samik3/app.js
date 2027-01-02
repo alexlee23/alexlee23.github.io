@@ -119,7 +119,7 @@ function loadS(){let s={};try{s=JSON.parse(localStorage.getItem('samik3v2')||'{}
 function renderScen(){
   const v=vals();localStorage.setItem('samik3v2',JSON.stringify(v));
   const cash=v.sa+v.sb-v.sfee-v.stax-v.sdebt;const acq=p=>p*0.011+100; // 6억 이하 1주택 1.1% + 등기·법무 약 100만 가정
-  renderSoha(cash);
+  renderSoha(cash);renderRank(v,cash);
   const S=[
    {t:'A. 입주권 사서 직접 입주',tag:'조합 이주 전까지 거주',need:v.buyR+acq(v.buyR),later:v.contrib,mon:'관리비만 (노후 단지)',
     pro:['전세금이 묶이지 않아 현금이 가장 많이 남아요','이주가 시작되면 조합 이주비 대출을 쓸 수 있어요(조합 확인)'],
@@ -205,4 +205,39 @@ function renderSoha(cash){const el=$('#soha');if(!el)return;
  el.innerHTML=SOHA.map(s=>{const fee=s[1]==='buy'?Math.round(s[2]*0.004)+acqT(s[2]):s[1]==='jeonse'?Math.round(s[2]*0.003):0;const need=s[2]+fee,left=cash-need;
   return `<tr><td class="l"><b>${s[0]}</b><br><small>${s[5]}</small></td><td>${won(s[2])}${s[3]?'<br><small>월 '+s[3]+'만원</small>':''}</td><td>${fee?won(fee):'-'}</td><td><b>${won(need)}</b></td><td><b class="${left<0?'neg':'pos'}">${left<0?'모자람 '+won(-left):'남음 '+won(left)}</b></td><td class="l"><small>${s[4]}</small></td></tr>`}).join('');
  $('#sohacash').textContent=won(cash);}
+const CRIT=[['stage','재건축이 얼마나 진행됐나',20],['right','조합원 권리·이주비 대출',20],['cash','돈이 얼마나 남나',20],['mom','어머니 생활 편의',15],['time','새 집에 사는 시기',10],['risk','나중에 돈이 더 들 위험',15]];
+function cashScore(l){return l>=10000?10:l>=5000?8:l>=0?6:l>=-5000?4:l>=-15000?2:0}
+function renderRank(v,cash){const el=$('#rank');if(!el)return;const acq=p=>p*0.011+100;
+ const R=[
+ {t:'역곡 동성아파트 조합원 입주권 사기',need:25000+acq(25000),s:{stage:7,right:9,mom:5,time:5,risk:4},
+  easy:'역곡에 있는 오래된 동성아파트를 사서 나중에 새 아파트를 받는 방법이에요. 지금이 이사 나가는 기간이라, 1월 안에 사면 조합이 이사할 돈을 빌려줘요(이주비 대출). 새 아파트는 2029년쯤으로 알려져 있지만 확실하지 않아요. 새 집을 받을 때 돈이 얼마 더 드는지(분담금)는 아직 몰라요.',
+  chk:'매물 글에 “조합원 입주권”과 “1월까지 이주기간”이 적혀 있어요. 살 사람이 이주비 대출을 그대로 받을 수 있는지, 현금청산이 아닌지 조합에 꼭 물어보세요.'},
+ {t:'삼익 3동 입주권 사서, 세 주고 본인은 전세 살기',need:v.buyR+acq(v.buyR)-v.rentDep+v.jeonse,s:{stage:6,right:7,mom:6,time:3,risk:3},
+  easy:'삼익 3동을 사서 다른 사람에게 월세를 주고, 어머니는 살기 편한 전셋집에서 지내는 방법이에요. 오래된 집에 살지 않아도 되고, 공사할 때 또 이사할 필요가 없어요. 대신 전세금만큼 돈이 묶이고, 새 아파트는 2030년 이후로 보여요.',
+  chk:'세입자와 계약할 때 “재건축 이주하면 나간다”는 약속을 꼭 넣어야 해요.'},
+ {t:'삼익 3동 입주권 사서 직접 살기',need:v.buyR+acq(v.buyR),s:{stage:6,right:7,mom:3,time:3,risk:3},
+  easy:'삼익 3동을 사서 어머니가 그대로 사시다가, 공사가 시작되면 잠깐 다른 곳으로 옮겼다가 새 아파트로 들어가는 방법이에요. 돈은 가장 많이 남지만, 48년 된 집에 사셔야 하고 이사를 두 번 해야 해요.',
+  chk:'시공사와 분담금이 아직 확실하지 않아요. 조합에 서면으로 받아 두세요.'},
+ {t:'방 3개 일반 아파트 사서 바로 살기',need:v.buyA+acq(v.buyA),s:{stage:5,right:2,mom:9,time:10,risk:9},
+  easy:'재건축을 기다리지 않고, 지금 살 만한 방 3개 아파트를 사서 바로 들어가는 방법이에요. 이사 한 번으로 끝나고 나중에 돈이 더 들 걱정이 없어요. 대신 새 아파트로 바뀌면서 값이 오르는 것은 기대하기 어려워요.',
+  chk:'엘리베이터가 있는지, 병원·버스가 가까운지 꼭 확인하세요.'},
+ {t:'넓은 구축 사서 고쳐서 살기 (두리하이츠 같은 집)',need:v.buyO+acq(v.buyO)+v.sup*v.ppy,s:{stage:5,right:2,mom:8,time:9,risk:7},
+  easy:'오래됐지만 넓은 집을 싸게 사서 욕실·주방·창을 새로 고친 뒤 들어가는 방법이에요. 새집처럼 깨끗하게 살 수 있어요. 공사하는 한두 달은 다른 곳에 머물러야 해요.',
+  chk:'배관과 창틀 상태에 따라 공사비가 늘 수 있어요. 견적은 세 곳 이상 받아 보세요.'},
+ {t:'광명 소하동 빌라 방 3개 전세',need:19057,s:{stage:5,right:2,mom:8,time:10,risk:6},
+  easy:'광명 소하동에서 방 3개 빌라를 전세로 얻는 방법이에요. 돈이 많이 남고 바로 이사할 수 있어요. 집을 사는 것이 아니라서 값이 올라도 내 것이 되지 않아요.',
+  chk:'전세 사기를 막으려면 전세보증보험에 들 수 있는 집인지 먼저 확인하세요. 전세 시세는 아직 확인이 더 필요해요.'},
+ {t:'광명 소하동 LH 아파트 59㎡ 전세',need:44728,s:{stage:5,right:2,mom:9,time:10,risk:8},
+  easy:'LH가 지은 소하동 아파트를 전세로 얻는 방법이에요. 엘리베이터와 관리사무소가 있는 큰 단지라 생활이 편해요. 다만 집 판 돈보다 약 6천만원이 더 필요해요.',
+  chk:'모자란 돈은 전세대출로 채울 수 있는지 은행에 물어보세요.'},
+ {t:'광명 소하동 LH 국민임대',need:6463,s:{stage:5,right:0,mom:8,time:3,risk:5},
+  easy:'LH가 싸게 빌려주는 아파트에 사는 방법이에요. 보증금이 작고 월세도 낮아요. 다만 집이 없고 소득·재산이 기준보다 적어야 해서, 집 판 돈을 그대로 갖고 있으면 못 들어갈 수 있어요. 차례를 기다려야 할 수도 있어요.',
+  chk:'총재산 3억 3,700만원 이하 등 조건이 있어요(2025-09 공고). LH 청약플러스에서 공고를 확인하세요.'}];
+ R.forEach(r=>{r.left=cash-r.need;r.s.cash=cashScore(r.left);r.score=Math.round(CRIT.reduce((t,c)=>t+r.s[c[0]]*c[2]/10,0))});
+ R.sort((x,y)=>y.score-x.score);
+ el.innerHTML=R.map((r,i)=>`<div class="rk"><div class="rkh"><span class="rkn">${i+1}위</span><b>${esc(r.t)}</b><span class="rks">${r.score}점</span></div>
+  <p class="rke">${esc(r.easy)}</p><p class="rkm">집 판 돈 기준: <b class="${r.left<0?'neg':'pos'}">${r.left<0?won(-r.left)+' 모자라요':won(r.left)+' 남아요'}</b></p>
+  <div class="rkc">${CRIT.map(c=>`<div><small>${c[1]}</small><div class="pgb"><i style="width:${r.s[c[0]]*10}%"></i></div></div>`).join('')}</div>
+  <p class="rkx">확인할 점: ${esc(r.chk)}</p></div>`).join('');
+ $('#crit').innerHTML=CRIT.map(c=>`<li>${c[1]} <b>${c[2]}점</b></li>`).join('');}
 })();

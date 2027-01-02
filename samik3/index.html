@@ -93,7 +93,13 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 .gantt{overflow-x:auto}.gx{position:relative;height:22px;margin-left:190px;margin-right:0;min-width:520px}.gx span{position:absolute;font-size:11px;color:#888}.now{position:absolute;top:0;bottom:0;border-left:2px dashed #d6336c}.now b{position:absolute;top:10px;left:3px;font-size:11px;color:#d6336c;white-space:nowrap}
 .gr{display:grid;grid-template-columns:180px minmax(520px,1fr);gap:10px;align-items:center;margin:10px 0}.gn small{display:block;color:#777}.gt{position:relative;height:34px;background:#f3f4f6;border-radius:8px}.gb{position:absolute;top:4px;bottom:4px;background:#10b981;color:#fff;border-radius:6px;font-size:11px;display:flex;justify-content:space-between;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden}.gb.est{background:repeating-linear-gradient(45deg,#93c5fd,#93c5fd 6px,#bfdbfe 6px,#bfdbfe 12px);color:#1e3a8a}.gm{grid-column:2;margin-top:-6px}
 @media(max-width:860px){.tl{grid-template-columns:1fr 1fr;row-gap:14px}.hbtns .hfav{padding:7px 10px}}
-.pos{color:var(--green)}</style>
+.pos{color:var(--green)}.crit{background:#f7f8fa;border-radius:14px;padding:16px 18px;margin:8px 0 18px;font-size:16px}.crit ul{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px;padding-left:18px;margin:8px 0}.crit small{color:#555;font-size:14px}
+.rk{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:20px 22px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}.rk:first-child{border:2px solid #10b981}
+.rkh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:20px}.rkn{background:#1d1d1f;color:#fff;border-radius:10px;padding:4px 10px;font-size:16px;font-weight:800}.rk:first-child .rkn{background:#10b981}.rks{margin-left:auto;font-size:26px;font-weight:900;color:#1a56db}
+.rke{font-size:18px;line-height:1.75;margin:12px 0 6px}.rkm{font-size:17px;margin:4px 0 10px}.rkx{font-size:15px;color:#555;margin:10px 0 0}
+.rkc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 18px}.rkc small{font-size:13px;color:#666}.rkc .pgb{margin-top:4px}
+@media(max-width:860px){.crit ul,.rkc{grid-template-columns:1fr 1fr}.rke{font-size:17px}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="#">삼익 3동 <span>노트</span></a>
@@ -160,7 +166,13 @@ footer{padding:40px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 
 <section id="fav"><div class="wrap"><h2>찜한 매물 <span id="fcnt">0</span>/10</h2><p class="lead">찜은 이 브라우저에만 저장돼요. 고른 매물을 “선택”하고 비교하기를 누르면 아래에 비교표가 나와요.</p>
 <div id="flist"></div><div id="cmpF"></div></div></section>
-<section id="sc" class="gray" hidden><div class="wrap"><div class="sech"><h2>전략 · 매도 후 입주 시나리오</h2><button class="secx" type="button">닫기</button></div><p class="lead">숫자를 바꾸면 바로 다시 계산해요. 입력값은 이 브라우저에만 저장돼요.</p>
+<section id="sc" class="gray" hidden><div class="wrap"><div class="sech"><h2>전략 · 매도 후 입주 시나리오</h2><button class="secx" type="button">닫기</button></div><h3 class="h3" style="margin-top:8px">점수로 본 전략 순위</h3>
+<p class="lead">여러 방법을 같은 기준으로 100점 만점으로 매겼어요. 위쪽 매도가와 가격을 바꾸면 “돈이 얼마나 남나” 점수가 같이 바뀌어요.</p>
+<div class="crit"><b>점수 기준 (합계 100점)</b><ul id="crit"></ul><small>재건축이 많이 진행됐을수록, 조합원 권리와 이주비 대출을 그대로 넘겨받을수록 점수가 높아요. 재건축이 아닌 방법은 진행 단계 점수를 중간(절반)으로 줬어요.</small></div>
+<div id="rank"></div>
+<div class="warnbox"><b>점수는 참고용이에요.</b> 확인된 자료와 일반적인 판단으로 매긴 점수라 실제와 다를 수 있어요. 세금은 세무사, 계약과 권리는 법무사나 변호사, 조합원 자격과 분담금은 조합 사무실에 꼭 확인하세요.</div>
+<h3 class="h3">숫자로 직접 계산해 보기</h3>
+<p class="lead">숫자를 바꾸면 바로 다시 계산해요. 입력값은 이 브라우저에만 저장돼요.</p>
 <div class="inputs">
 <h5>보유 주택 매도</h5>
 <label class="f">보유 주택 A 매도가(만원)<input type="number" id="sa" step="500"></label>
@@ -218,5 +230,5 @@ LH 국민임대는 무주택 세대여야 하고, 소득이 도시근로자 월�
 <p>개인이 정리한 참고용 노트예요. 투자·세무·법률 조언이 아니며, 실제 계약 전에는 조합·구청·세무사에 꼭 확인하세요.</p>
 <p>자료: <a href="https://www.arunews.com/news/articleView.html?idxno=30355" target="_blank" rel="noopener">한국주택경제(삼익 3동 인가)</a> · <a href="https://newspim.com/news/view/20210627000076" target="_blank" rel="noopener">뉴스핌(삼익 1동)</a> · <a href="https://ir.newspim.com/news/view/20210124000008" target="_blank" rel="noopener">뉴스핌(삼익 2동)</a> · <a href="https://work.00data.kr/projects/R26BK01773149" target="_blank" rel="noopener">삼익 5동 입찰공고</a> · <a href="https://realty.daangn.com/developments" target="_blank" rel="noopener">당근부동산 정비사업 현황</a> · <a href="https://www.xn--vg1b179apkh.xn--mk1bu44c/zones/190" target="_blank" rel="noopener">뉴타운닷컴</a> · <a href="https://dapt.kr/apt/BmA627.html" target="_blank" rel="noopener">dapt.kr(두리하이츠)</a> · <a href="https://www.ajd.co.kr/contents/basic-tip/detail/%ED%98%84%EC%9E%A5_%EC%97%85%EC%B2%B4%EA%B0%80_%EC%95%8C%EB%A0%A4%EB%93%9C%EB%A6%AC%EB%8A%94_%EC%95%84%ED%8C%8C%ED%8A%B8_%EB%A6%AC%EB%AA%A8%EB%8D%B8%EB%A7%81_%EB%B9%84%EC%9A%A9_%ED%8F%89%EB%8B%B9_%EA%B0%80%EA%B2%A9!-50541" target="_blank" rel="noopener">리모델링 비용 안내</a></p>
 <p>기준일 2027년 1월 2일. 매물은 이미 팔렸거나 가격이 바뀌었을 수 있어요.</p></div></footer>
-<script src="data.js?v=10"></script><script src="app.js?v=10"></script>
+<script src="data.js?v=11"></script><script src="app.js?v=11"></script>
 </body></html>
